@@ -6,16 +6,18 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+const hyundaiKia = 'هیوندا و کیا';
 const systems = [
   'ماکس فاز صفر', 'مالتی‌پلکس فرانسه', 'مالتی‌پلکس سازه پویش',
   'مالتی‌پلکس اکوماکس کروز', 'مالتی‌پلکس SMS', 'تک‌نود کروز',
-  'تک‌نود سازه پویش', 'سیستم هوشمند CEC', 'مالتی‌پلکس سایپا',
+  'تک‌نود سازه پویش', 'سیستم هوشمند CEC', 'مالتی‌پلکس سایپا', hyundaiKia,
 ];
-const titles = ['معرفی', 'عیب‌یابی', 'نقشه‌ها', 'عیوب شایع', 'تعمیر نود'];
+const titles = ['معرفی', 'عیب‌یابی', 'نقشه‌ها', 'عیوب شایع', 'تعمیر نود', 'جعبه فیوز', 'پیکره‌بندی'];
 const icons = [Icons.menu_book_outlined, Icons.monitor_heart_outlined,
-  Icons.account_tree_outlined, Icons.warning_amber_rounded, Icons.memory_outlined];
+  Icons.account_tree_outlined, Icons.warning_amber_rounded, Icons.memory_outlined,
+  Icons.electrical_services, Icons.settings_outlined];
 const sectionColors = [Color(0xFF24569B), Color(0xFF007561), Color(0xFF6041A1),
-  Color(0xFF995107), Color(0xFF9B365D)];
+  Color(0xFF995107), Color(0xFF9B365D), Color(0xFF275F91), Color(0xFF11665C)];
 const gold = Color(0xFFFFCD65);
 const frenchDiagnostics = [
   'استارت', 'برف‌پاک‌کن عقب', 'چراغ ترمز', 'چراغ دنده عقب (گیربکس دستی)',
@@ -90,7 +92,9 @@ class Home extends StatelessWidget {
   const Home({super.key});
   void openSystem(BuildContext context, String system) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => Details(system: system),
+      builder: (_) => system == hyundaiKia
+        ? const LocalPage(title: hyundaiKia, body: Center(child: Text('به‌زودی ...')))
+        : Details(system: system),
     ));
   }
 
@@ -125,20 +129,6 @@ class Home extends StatelessWidget {
     ),
     body: SafeArea(top: false, child: CustomScrollView(slivers: [
       const SliverToBoxAdapter(child: HomeSlides()),
-      SliverToBoxAdapter(child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-        child: Card(color: const Color(0xFF103B67), clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            minTileHeight: 76,
-            leading: const Icon(Icons.monitor_heart_outlined, color: gold, size: 32),
-            title: const Text('پیکره‌بندی', style: TextStyle(color: Colors.white, fontSize: 22)),
-            trailing: const Icon(Icons.chevron_left, color: gold),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const IkcoGallery(),
-            )),
-          ),
-        ),
-      )),
       SliverPadding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), sliver: SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
@@ -151,54 +141,39 @@ class Home extends StatelessWidget {
   );
 }
 
-class IkcoGallery extends StatelessWidget {
-  const IkcoGallery({super.key});
-
-  static const imageTitles = [
-    'BCM (CBM) پژو ۲۰۶ جدید فاز یک',
-    'FCM (FAM) پژو ۲۰۶ جدید فاز یک',
-    'ICN پژو ۲۰۶ جدید فاز یک',
-    'BCM پژو ۲۰۶ جدید سازه پویش',
-    'FCM (EBCM) پژو ۲۰۶ جدید سازه پویش',
-    'ICN پژو ۲۰۶ جدید سازه پویش',
-    'CCN رانا فاز صفر', 'FN رانا فاز صفر', 'MCN رانا فاز صفر',
-    'CCN سمند و دنا', 'RN سمند و دنا', 'DCN سمند و دنا',
-    'FN سمند و دنا', 'ICN سمند و دنا',
-  ];
+class LocalPage extends StatelessWidget {
+  const LocalPage({required this.title, this.body});
+  final String title;
+  final Widget? body;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('پیکره‌بندی با آیکو دیاگ')),
-    body: SafeArea(child: ListView.separated(
+    backgroundColor: const Color(0xFFF6F7FA),
+    appBar: AppBar(title: Text(title), centerTitle: true,
+      backgroundColor: const Color(0xFFFFD32A), foregroundColor: const Color(0xFF292000)),
+    body: body == null ? null : SafeArea(child: body!),
+  );
+}
+
+class FuseBoxes extends StatelessWidget {
+  const FuseBoxes({required this.system});
+  final String system;
+
+  @override
+  Widget build(BuildContext context) => LocalPage(
+    title: 'جعبه فیوز',
+    body: system != systems[1] ? null : ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: imageTitles.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final number = '${index + 1}'.padLeft(2, '0');
-        final title = imageTitles[index];
-        final url = 'https://miladbahadori7-debug.github.io/carplex-online-test/ikco/$number.webp';
-        return Card(
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            minTileHeight: 72,
-            leading: const Icon(Icons.monitor_heart_outlined, color: gold),
-            title: Text(title),
-            trailing: const Icon(Icons.chevron_left),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => Scaffold(
-                backgroundColor: Colors.black,
-                appBar: AppBar(title: Text(title)),
-                body: SafeArea(child: SizedBox.expand(child: InteractiveViewer(
-                  minScale: 1,
-                  maxScale: 5,
-                  child: _articleImage(url),
-                ))),
-              ),
-            )),
-          ),
-        );
-      },
-    )),
+      children: [
+        for (final node in ['BSI', 'BM34']) Card(child: ListTile(
+          title: Text(node),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => LocalPage(title: node),
+          )),
+        )),
+      ],
+    ),
   );
 }
 
@@ -217,6 +192,7 @@ class SystemCard extends StatelessWidget {
     ('SP 1', Icons.developer_board, Color(0xFF32643C)),
     ('CEC', Icons.settings_input_component, Color(0xFF3D4D91)),
     ('SAIPA', Icons.directions_car_filled, Color(0xFF9C442E)),
+    ('HYUNDAI / KIA', Icons.directions_car_outlined, Color(0xFF305B7A)),
   ];
 
   @override
@@ -297,7 +273,12 @@ class Details extends StatelessWidget {
             color: Color(0xFF182D44), fontSize: 22, fontWeight: FontWeight.bold)),
           trailing: Icon(Icons.chevron_left, color: sectionColors[i]),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => SectionPage(system: system, title: titles[i]),
+            builder: (_) => switch (titles[i]) {
+              'تعمیر نود' => const LocalPage(title: 'تعمیر نود', body: Center(child: Text('به‌زودی ...'))),
+              'جعبه فیوز' => FuseBoxes(system: system),
+              'پیکره‌بندی' => const LocalPage(title: 'پیکره‌بندی'),
+              _ => SectionPage(system: system, title: titles[i]),
+            },
           )),
         ),
       ),
