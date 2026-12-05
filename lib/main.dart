@@ -411,6 +411,22 @@ class _SectionPageState extends State<SectionPage> {
           );
         }
         if (data.isEmpty) return const Center(child: Text('هنوز مطلبی منتشر نشده است.'));
+        if (widget.system == systems[1] && widget.title == 'نقشه‌ها' && data['articles'] is List) {
+          final maps = (data['articles'] as List).whereType<Map<String, dynamic>>().toList();
+          if (maps.isEmpty) return const Center(child: Text('هنوز نقشه‌ای منتشر نشده است.'));
+          return ListView(padding: const EdgeInsets.all(16), children: [
+            for (final map in maps) Card(child: ListTile(
+              leading: const Icon(Icons.account_tree_outlined),
+              title: Text(map['title'] as String),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => LocalPage(title: 'نقشه‌ها', body: ArticleView(
+                  data: map, system: widget.system, section: widget.title,
+                )),
+              )),
+            )),
+          ]);
+        }
         return ArticleView(data: data, system: widget.system, section: widget.title);
       },
     )),
@@ -480,7 +496,7 @@ class ArticleView extends StatelessWidget {
                     onTap: () => Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(builder: (_) => Scaffold(
                         backgroundColor: Colors.black,
-                        appBar: AppBar(title: const Text('تصویر عیب‌یابی')),
+                        appBar: AppBar(title: Text(section == 'نقشه‌ها' ? 'نقشه برق' : 'تصویر عیب‌یابی')),
                         body: SizedBox.expand(
                           child: InteractiveViewer(
                             minScale: 1,
@@ -496,7 +512,30 @@ class ArticleView extends StatelessWidget {
               ),
             ),
           ),
-        ]);
+              if (section == 'نقشه‌ها' && system == systems[1] && image.isNotEmpty)
+            Card(child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('راهنمای رنگ سیم‌ها', style: theme.textTheme.titleMedium),
+                for (final (color, label) in const [
+                  (Color(0xFFE02020), 'قرمز: برق دائم باتری'),
+                  (Color(0xFF1768CA), 'آبی: برق با سوئیچ'),
+                  (Color(0xFF158347), 'سبز: شبکه'),
+                  (Colors.black, 'مشکی: بدنه'),
+                ]) Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(children: [
+                    Container(width: 28, height: 5, decoration: BoxDecoration(
+                      color: color, borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: theme.colorScheme.outline.withAlpha(120)),
+                    )),
+                    const SizedBox(width: 10),
+                    Flexible(child: Text(label)),
+                  ]),
+                ),
+              ]),
+            )),
+    ]);
   }
 }
 
