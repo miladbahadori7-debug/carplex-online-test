@@ -142,14 +142,16 @@ class Home extends StatelessWidget {
 }
 
 class LocalPage extends StatelessWidget {
-  const LocalPage({required this.title, this.body});
+  const LocalPage({required this.title, this.body, this.latinTitle = false});
   final String title;
   final Widget? body;
+  final bool latinTitle;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF6F7FA),
-    appBar: AppBar(title: Text(title), centerTitle: true,
+    appBar: AppBar(title: Text(title, textDirection: latinTitle ? TextDirection.ltr : null,
+      style: latinTitle ? const TextStyle(fontFamily: 'sans-serif') : null), centerTitle: true,
       backgroundColor: const Color(0xFFFFD32A), foregroundColor: const Color(0xFF292000)),
     body: body == null ? null : SafeArea(child: body!),
   );
@@ -165,11 +167,19 @@ class FuseBoxes extends StatelessWidget {
     body: system != systems[1] ? null : ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (final node in ['BSI', 'BM34']) Card(child: ListTile(
-          title: Text(node),
-          trailing: const Icon(Icons.chevron_left),
+        for (final node in ['BSI', 'BM34']) Card(
+          color: Colors.white, surfaceTintColor: Colors.transparent,
+          margin: const EdgeInsets.only(bottom: 14),
+          child: ListTile(
+          minTileHeight: 96,
+          leading: const CircleAvatar(backgroundColor: Color(0xFFE5F0FF),
+            foregroundColor: Color(0xFF125CA8), child: Icon(Icons.memory)),
+          title: Text(node, textAlign: TextAlign.right, textDirection: TextDirection.ltr,
+            style: const TextStyle(fontFamily: 'sans-serif', fontSize: 27,
+              fontWeight: FontWeight.bold, color: Color(0xFF182D44))),
+          trailing: const Icon(Icons.chevron_left, color: Color(0xFF125CA8)),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => LocalPage(title: node),
+            builder: (_) => LocalPage(title: node, latinTitle: true),
           )),
         )),
       ],
@@ -333,13 +343,15 @@ class _SectionPageState extends State<SectionPage> {
   void refresh() => setState(() => content = load());
 
   bool get isFrenchDiagnostics => widget.system == systems[1] && widget.title == titles[1];
+  bool get isFrenchMaps => widget.system == systems[1] && widget.title == 'نقشه‌ها';
+  bool get lightSection => isFrenchDiagnostics || isFrenchMaps;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: isFrenchDiagnostics ? const Color(0xFFF0F6FC) : null,
+    backgroundColor: lightSection ? const Color(0xFFF0F6FC) : null,
     appBar: AppBar(title: Text(widget.title),
-      backgroundColor: isFrenchDiagnostics ? const Color(0xFFFFDA55) : null,
-      foregroundColor: isFrenchDiagnostics ? const Color(0xFF182D44) : null,
+      backgroundColor: lightSection ? const Color(0xFFFFDA55) : null,
+      foregroundColor: lightSection ? const Color(0xFF182D44) : null,
       actions: [
       IconButton(onPressed: refresh, icon: const Icon(Icons.refresh), tooltip: 'دریافت دوباره'),
     ]),
@@ -411,25 +423,109 @@ class _SectionPageState extends State<SectionPage> {
           );
         }
         if (data.isEmpty) return const Center(child: Text('هنوز مطلبی منتشر نشده است.'));
-        if (widget.system == systems[1] && widget.title == 'نقشه‌ها' && data['articles'] is List) {
+        if (isFrenchMaps && data['articles'] is List) {
           final maps = (data['articles'] as List).whereType<Map<String, dynamic>>().toList();
-          if (maps.isEmpty) return const Center(child: Text('هنوز نقشه‌ای منتشر نشده است.'));
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            for (final map in maps) Card(child: ListTile(
-              leading: const Icon(Icons.account_tree_outlined),
-              title: Text(map['title'] as String),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => LocalPage(title: 'نقشه‌ها', body: ArticleView(
-                  data: map, system: widget.system, section: widget.title,
+          if (maps.isEmpty) return const Center(child: Text('هنوز نقشه‌ای منتشر نشده است.',
+            style: TextStyle(color: Color(0xFF182D44))));
+          return ListView.separated(padding: const EdgeInsets.all(16), itemCount: maps.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final map = maps[index];
+              final title = map['title'] as String;
+              final url = map['image'] as String? ?? '';
+              return Card(color: Colors.white, surfaceTintColor: Colors.transparent,
+                margin: EdgeInsets.zero, child: ListTile(
+                minTileHeight: 66,
+                leading: CircleAvatar(backgroundColor: const Color(0xFFE5F0FF),
+                  foregroundColor: const Color(0xFF125CA8), child: _mapIcon(title)),
+                title: Text(title, style: const TextStyle(color: Color(0xFF182D44))),
+                trailing: const Icon(Icons.chevron_left, color: Color(0xFF125CA8)),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(url: url)),
                 )),
-              )),
-            )),
-          ]);
+              ));
+            },
+          );
         }
         return ArticleView(data: data, system: widget.system, section: widget.title);
       },
     )),
+  );
+}
+
+Widget _mapIcon(String title) {
+  if (title.contains('برف')) {
+    return CustomPaint(size: const Size.square(27),
+      painter: const PartSketch(1, Color(0xFF125CA8)));
+  }
+  bool has(String text) => title.contains(text);
+  return Icon(
+    has('بوق') ? Icons.campaign_outlined :
+    has('ترمز') ? Icons.warning_amber_rounded :
+    has('استارت') ? Icons.bolt :
+    has('فلاشر') || has('دنده عقب') ? Icons.swap_horiz :
+    has('خنک') || has('دمای') ? Icons.thermostat :
+    has('تهویه') ? Icons.ac_unit :
+    has('شیشه‌بالابر') ? Icons.open_in_new :
+    has('فندک') ? Icons.local_fire_department_outlined :
+    has('قفل') ? Icons.lock_outline :
+    has('لامپ') || has('چراغ') ? Icons.lightbulb_outline :
+    has('روغن') ? Icons.water_drop_outlined :
+    has('سوخت') ? Icons.local_gas_station_outlined :
+    has('کیسه') ? Icons.airline_seat_recline_normal :
+    has('گرمکن') ? Icons.waves : Icons.account_tree_outlined,
+  );
+}
+
+class MapPhoto extends StatelessWidget {
+  const MapPhoto({required this.url, super.key});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(6, 8, 6, 32),
+    children: [
+      GestureDetector(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => LocalPage(title: 'نقشه برق', body: ColoredBox(
+            color: Colors.white, child: SizedBox.expand(child: InteractiveViewer(
+              minScale: 1, maxScale: 7, child: Center(child: _articleImage(url)),
+            )),
+          )),
+        )),
+        child: ColoredBox(color: Colors.white, child: _articleImage(url)),
+      ),
+      const SizedBox(height: 28),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: 12),
+        child: Card(color: Colors.white, surfaceTintColor: Colors.transparent,
+          child: Padding(padding: EdgeInsets.all(14), child: DefaultTextStyle(
+            style: TextStyle(fontFamily: 'BTitr', fontSize: 16, color: Color(0xFF182D44)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('راهنمای رنگ سیم‌ها', style: TextStyle(fontSize: 19)),
+              _WireLabel(Color(0xFFE02020), 'قرمز: برق دائم باتری'),
+              _WireLabel(Color(0xFF1768CA), 'آبی: برق با سوئیچ'),
+              _WireLabel(Color(0xFF158347), 'سبز: شبکه'),
+              _WireLabel(Colors.black, 'مشکی: بدنه'),
+            ]),
+          )),
+        ),
+      ),
+    ],
+  );
+}
+
+class _WireLabel extends StatelessWidget {
+  const _WireLabel(this.color, this.label);
+  final Color color;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 7),
+    child: Row(children: [
+      Container(width: 26, height: 5, color: color),
+      const SizedBox(width: 10),
+      Flexible(child: Text(label)),
+    ]),
   );
 }
 
@@ -475,7 +571,8 @@ class ArticleView extends StatelessWidget {
                         border: Border(right: BorderSide(color: accent, width: 3))),
                       child: Text(block.trim().substring(3), textDirection: TextDirection.rtl,
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: 24, color: accent, height: 1.5)),
+                        style: TextStyle(fontFamily: section == 'عیب‌یابی' ? 'sans-serif' : null,
+                          fontSize: 24, color: accent, height: 1.5)),
                     )
                   : _diagnosticParagraph(block.trim(), theme, accent, section == 'عیب‌یابی'),
               ),
@@ -549,6 +646,7 @@ Widget _articleImage(String source) {
   final uri = Uri.tryParse(value);
   if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.host.isNotEmpty) {
     return Image.network(value, width: double.infinity, fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
       loadingBuilder: (context, child, progress) => progress == null
         ? child
         : const Center(child: CircularProgressIndicator()),
@@ -556,6 +654,7 @@ Widget _articleImage(String source) {
   }
   try {
     return Image.memory(base64Decode(value), width: double.infinity, fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
       errorBuilder: (_, __, ___) => fallback);
   } on FormatException {
     return fallback;
@@ -586,8 +685,8 @@ Widget _diagnosticParagraph(String text, ThemeData theme, Color accent, bool hig
   }
   spans.add(TextSpan(text: text.substring(end)));
   return Text.rich(TextSpan(children: spans), textDirection: TextDirection.rtl,
-    textAlign: TextAlign.start, style: TextStyle(fontSize: 16, height: 1.85,
-      color: theme.colorScheme.onSurface));
+    textAlign: TextAlign.start, style: TextStyle(fontFamily: highlight ? 'sans-serif' : null,
+      fontSize: 16, height: 1.85, color: theme.colorScheme.onSurface));
 }
 
 class HomeSlides extends StatefulWidget {
