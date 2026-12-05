@@ -3,47 +3,56 @@
     {
       "title": "برف پاک کن جلو و عقب",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-01.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%A8%D8%B1%D9%81%20%D9%BE%D8%A7%DA%A9%D9%86%20%D8%AC%D9%84%D9%88%20%D9%88%20%D8%B9%D9%82%D8%A8.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-01.webp"
     },
     {
       "title": "بوق",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-02.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%A8%D9%88%D9%82.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-02.webp"
     },
     {
       "title": "ترمز دستی و سطح روغن ترمز",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-03.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%AA%D8%B1%D9%85%D8%B2%20%D8%AF%D8%B3%D8%AA%DB%8C.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-03.webp"
     },
     {
       "title": "دینام و استارت در مدل دارای گیربکس اتوماتیک",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-04.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%AF%DB%8C%D9%86%D8%A7%D9%85%20%D9%88%20%D8%A7%D8%B3%D8%AA%D8%A7%D8%B1%D8%AA%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-04.webp"
     },
     {
       "title": "دینام و استارت در مدل دارای گیربکس دستی",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/alternator-starter-manual.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%AF%DB%8C%D9%86%D8%A7%D9%85%20%D9%88%20%D8%A7%D8%B3%D8%AA%D8%A7%D8%B1%D8%AA%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%AF%D8%B3%D8%AA%DB%8C.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/alternator-starter-manual.webp"
     },
     {
       "title": "چراغ‌های راهنما و فلاشر",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-06.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%20%D9%88%20%D9%81%D9%84%D8%A7%D8%B4%D8%B1.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-06.webp"
     },
     {
       "title": "سیستم خنک‌کننده موتور",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-07.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%B3%DB%8C%D8%B3%D8%AA%D9%85%20%D8%AE%D9%86%DA%A9%20%DA%A9%D9%86%D9%86%D8%AF%D9%87%20%D9%85%D9%88%D8%AA%D9%88%D8%B1.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-07.webp"
     },
     {
       "title": "سیستم کولر و فن تهویه",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-08.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%B3%DB%8C%D8%B3%D8%AA%D9%85%20%DA%A9%D9%88%D9%84%D8%B1%20%D9%88%20%D8%AA%D9%87%D9%88%DB%8C%D9%87%20%D9%81%D9%86.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-08.webp"
     },
     {
       "title": "شیشه‌بالابر اتوماتیک برقی جلو",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-09.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%B4%DB%8C%D8%B4%D9%87%20%D8%A8%D8%A7%D9%84%D8%A7%D8%A8%D8%B1%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA%DB%8C%DA%A9%20%D8%A8%D8%B1%D9%82%DB%8C%20%D8%AC%D9%84%D9%88.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-09.webp"
     },
     {
       "title": "شیشه‌بالابر برقی جلو و آینه‌های برقی",
@@ -58,72 +67,86 @@
     {
       "title": "شیشه‌بالابر برقی جلو",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-12.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D8%B4%DB%8C%D8%B4%D9%87%20%D8%A8%D8%A7%D9%84%D8%A7%D8%A8%D8%B1%20%D8%AC%D9%84%D9%88%20%D8%A8%D8%B1%D9%82%DB%8C.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-12.webp"
     },
     {
       "title": "فندک سیگار",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-13.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%81%D9%86%D8%AF%DA%A9%20%D8%B3%DB%8C%DA%AF%D8%A7%D8%B1.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-13.webp"
     },
     {
       "title": "قفل مرکزی",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-14.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%82%D9%81%D9%84%20%D9%85%D8%B1%DA%A9%D8%B2%DB%8C.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-14.webp"
     },
     {
       "title": "لامپ های سقفی، نقشه خوانی و صندوق",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-15.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%84%D8%A7%D9%85%D9%BE%20%D9%87%D8%A7%DB%8C%20%D8%B3%D9%82%D9%81%DB%8C%20%D9%88%20%D8%B5%D9%86%D8%AF%D9%88%D9%82.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-15.webp"
     },
     {
       "title": "نشان دهنده ترمز ضد قفل ABS",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-16.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%86%D8%B4%D8%A7%D9%86%20%D8%AF%D9%87%D9%86%D8%AF%D9%87%20abs.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-16.webp"
     },
     {
       "title": "نشان دهنده دمای موتور",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-17.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%86%D8%B4%D8%A7%D9%86%20%D8%AF%D9%87%D9%86%D8%AF%D9%87%20%D8%AF%D9%85%D8%A7%DB%8C%20%D9%85%D9%88%D8%AA%D9%88%D8%B1.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-17.webp"
     },
     {
       "title": "نشان دهنده سطح روغن موتور",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-18.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%86%D8%B4%D8%A7%D9%86%20%D8%AF%D9%87%D9%86%D8%AF%D9%87%20%D8%B3%D8%B7%D8%AD%20%D8%B1%D9%88%D8%BA%D9%86.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-18.webp"
     },
     {
       "title": "پمپ بنزین و نشان دهنده سطح سوخت",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-19.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%D9%BE%D9%85%D9%BE%20%D8%A8%D9%86%D8%B2%DB%8C%D9%86%20%D9%88%20%D8%B3%D8%B7%D8%AD%20%D8%B3%D9%88%D8%AE%D8%AA.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-19.webp"
     },
     {
       "title": "چراغ‌های نور پایین و بالا و تنظیم آن‌ها",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-20.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%D9%86%D9%88%D8%B1%D9%BE%D8%A7%DB%8C%DB%8C%D9%86%20%D9%88%20%D8%A8%D8%A7%D9%84%D8%A7.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-20.webp"
     },
     {
       "title": "چراغ‌های ترمز در مدل دارای گیربکس دستی",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-21.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%D9%87%D8%A7%DB%8C%20%D8%AA%D8%B1%D9%85%D8%B2%D8%AF%D8%B1%20%D9%85%D8%AF%D9%84%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%AF%D8%B3%D8%AA%DB%8C%20.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-21.webp"
     },
     {
       "title": "چراغ‌های دنده عقب در مدل دارای گیربکس اتوماتیک",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-22.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%D9%87%D8%A7%DB%8C%20%D8%AF%D9%86%D8%AF%D9%87%20%D8%B9%D9%82%D8%A8%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-22.webp"
     },
     {
       "title": "چراغ‌های دنده عقب در مدل دارای گیربکس دستی",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-23.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%D9%87%D8%A7%DB%8C%20%D8%AF%D9%86%D8%AF%D9%87%20%D8%B9%D9%82%D8%A8%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%AF%D8%B3%D8%AA%DB%8C.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-23.webp"
     },
     {
       "title": "چراغ‌های ترمز پژو ۲۰۶ با گیربکس اتوماتیک",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-24.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%D9%87%D8%A7%DB%8C%20%DA%AF%DB%8C%D8%B1%D8%A8%DA%A9%D8%B3%20%D8%A7%D8%AA%D9%88%D9%85%D8%A7%D8%AA.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-24.webp"
     },
     {
       "title": "چراغ‌های کوچک یا پارک",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-25.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%86%D8%B1%D8%A7%D8%BA%20%DA%A9%D9%88%DA%86%DA%A9%20%DB%8C%D8%A7%20%D9%BE%D8%A7%D8%B1%DA%A9.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-25.webp"
     },
     {
       "title": "سیستم کولر و فن تهویه",
@@ -133,17 +156,20 @@
     {
       "title": "کیسه هوا و پیش کشنده کمربندها",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-27.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%A9%DB%8C%D8%B3%D9%87%20%D9%87%D9%88%D8%A7%20%D9%BE%DB%8C%D8%B4%20%DA%A9%D8%B4%D9%86%D8%AF%D9%87.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-27.webp"
     },
     {
       "title": "گرمکن آینه‌ها و شیشه عقب",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-28.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/%DA%AF%D8%B1%D9%85%DA%A9%D9%86%20%D8%A2%DB%8C%D9%86%D9%87%20%D9%87%D8%A7%20%D9%88%20%D8%B4%DB%8C%D8%B4%D9%87%20%D8%B9%D9%82%D8%A8.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-28.webp"
     },
     {
       "title": "ترمز ضد قفل ABS",
       "body": "",
-      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-29.webp"
+      "image": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/abs%20%D8%AA%D8%B1%D9%85%D8%B2.png",
+      "fallbackImage": "https://miladbahadori7-debug.github.io/carplex-online-test/maps/fr/map-29.webp"
     }
   ]
 }

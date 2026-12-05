@@ -442,7 +442,9 @@ class _SectionPageState extends State<SectionPage> {
                 title: Text(title, style: const TextStyle(color: Color(0xFF182D44))),
                 trailing: const Icon(Icons.chevron_left, color: Color(0xFF125CA8)),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(url: url)),
+                  builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(
+                    url: url, fallbackUrl: map['fallbackImage'] as String?,
+                  )),
                 )),
               ));
             },
@@ -479,8 +481,9 @@ Widget _mapIcon(String title) {
 }
 
 class MapPhoto extends StatelessWidget {
-  const MapPhoto({required this.url, super.key});
+  const MapPhoto({required this.url, this.fallbackUrl, super.key});
   final String url;
+  final String? fallbackUrl;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -490,11 +493,12 @@ class MapPhoto extends StatelessWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => LocalPage(title: 'نقشه برق', body: ColoredBox(
             color: Colors.white, child: SizedBox.expand(child: InteractiveViewer(
-              minScale: 1, maxScale: 7, child: Center(child: _articleImage(url)),
+              minScale: 1, maxScale: 7,
+              child: Center(child: _articleImage(url, fallbackUrl: fallbackUrl)),
             )),
           )),
         )),
-        child: ColoredBox(color: Colors.white, child: _articleImage(url)),
+        child: ColoredBox(color: Colors.white, child: _articleImage(url, fallbackUrl: fallbackUrl)),
       ),
       const SizedBox(height: 28),
       const Padding(padding: EdgeInsets.symmetric(horizontal: 12),
@@ -637,7 +641,7 @@ class ArticleView extends StatelessWidget {
   }
 }
 
-Widget _articleImage(String source) {
+Widget _articleImage(String source, {String? fallbackUrl}) {
   const fallback = ColoredBox(
     color: Colors.white,
     child: Text('عکس قابل نمایش نیست.',
@@ -651,7 +655,7 @@ Widget _articleImage(String source) {
       loadingBuilder: (context, child, progress) => progress == null
         ? child
         : const Center(child: CircularProgressIndicator()),
-      errorBuilder: (_, __, ___) => fallback);
+      errorBuilder: (_, __, ___) => fallbackUrl == null ? fallback : _articleImage(fallbackUrl));
   }
   try {
     return Image.memory(base64Decode(value), width: double.infinity, fit: BoxFit.contain,
@@ -737,14 +741,26 @@ class _HomeFeaturesState extends State<HomeFeatures> {
       child: AnimatedSwitcher(
         duration: MediaQuery.of(context).disableAnimations
           ? Duration.zero : const Duration(milliseconds: 280),
-        child: Row(key: ValueKey(label), children: [
-          CircleAvatar(radius: 18, backgroundColor: ink, foregroundColor: Colors.white,
-            child: Icon(icon, size: 20)),
-          const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(
-            fontFamily: 'sans-serif', color: ink, fontSize: 17,
-            fontWeight: FontWeight.w700))),
-        ]),
+        child: Column(key: ValueKey(label), crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(borderRadius: BorderRadius.circular(11), child: AspectRatio(
+              aspectRatio: 1024 / (1792 / 5),
+              child: LayoutBuilder(builder: (context, box) => OverflowBox(
+                alignment: Alignment(0, index / 2 - 1),
+                minWidth: box.maxWidth, maxWidth: box.maxWidth,
+                minHeight: box.maxHeight * 5, maxHeight: box.maxHeight * 5,
+                child: Image.asset('assets/features/carplex-banners.webp', fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (_, __, ___) => Icon(icon, color: ink, size: 48),
+                ),
+              )),
+            )),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(
+              fontFamily: 'sans-serif', color: ink, fontSize: 24,
+              fontWeight: FontWeight.w800)),
+          ],
+        ),
       ),
     );
   }

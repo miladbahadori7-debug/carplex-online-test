@@ -15,6 +15,7 @@ flutter:
     - assets/slide0.webp
     - assets/slide1.webp
     - assets/slide2.webp
+    - assets/features/
   fonts:
     - family: BTitr
       fonts:
