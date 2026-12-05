@@ -129,6 +129,7 @@ class Home extends StatelessWidget {
     ),
     body: SafeArea(top: false, child: CustomScrollView(slivers: [
       const SliverToBoxAdapter(child: HomeSlides()),
+      const SliverToBoxAdapter(child: HomeFeatures()),
       SliverPadding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), sliver: SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
@@ -687,6 +688,66 @@ Widget _diagnosticParagraph(String text, ThemeData theme, Color accent, bool hig
   return Text.rich(TextSpan(children: spans), textDirection: TextDirection.rtl,
     textAlign: TextAlign.start, style: TextStyle(fontFamily: highlight ? 'sans-serif' : null,
       fontSize: 16, height: 1.85, color: theme.colorScheme.onSurface));
+}
+
+class HomeFeatures extends StatefulWidget {
+  const HomeFeatures({super.key});
+
+  @override
+  State<HomeFeatures> createState() => _HomeFeaturesState();
+}
+
+class _HomeFeaturesState extends State<HomeFeatures> {
+  static const features = <(String, IconData)>[
+    ('عیب‌یابی حرفه‌ای', Icons.build_outlined),
+    ('نقشه‌های رنگی و ساده', Icons.account_tree_outlined),
+    ('عیوب شایع', Icons.warning_amber_rounded),
+    ('جعبه فیوز', Icons.memory),
+    ('پیکره‌بندی', Icons.settings_outlined),
+  ];
+  int index = 0;
+  late final Timer timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+        setState(() => index = (index + 1) % features.length);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon) = features[index];
+    const ink = Color(0xFF103B67);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: const Color(0xFFEAF3FF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD0E1F4))),
+      child: AnimatedSwitcher(
+        duration: MediaQuery.of(context).disableAnimations
+          ? Duration.zero : const Duration(milliseconds: 280),
+        child: Row(key: ValueKey(label), children: [
+          CircleAvatar(radius: 18, backgroundColor: ink, foregroundColor: Colors.white,
+            child: Icon(icon, size: 20)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: const TextStyle(
+            fontFamily: 'sans-serif', color: ink, fontSize: 17,
+            fontWeight: FontWeight.w700))),
+        ]),
+      ),
+    );
+  }
 }
 
 class HomeSlides extends StatefulWidget {
