@@ -9,6 +9,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  webview_flutter: ^4.8.0
 flutter:
   uses-material-design: true
   assets:
@@ -16,6 +17,7 @@ flutter:
     - assets/slide1.webp
     - assets/slide2.webp
     - assets/features/
+    - assets/fuse_maps/
   fonts:
     - family: BTitr
       fonts:

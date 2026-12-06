@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 const hyundaiKia = 'هیوندا و کیا';
 const systems = [
@@ -180,11 +181,67 @@ class FuseBoxes extends StatelessWidget {
               fontWeight: FontWeight.bold, color: Color(0xFF182D44))),
           trailing: const Icon(Icons.chevron_left, color: Color(0xFF125CA8)),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => LocalPage(title: node, latinTitle: true),
+            builder: (_) => FuseMapPage(node: node),
           )),
         )),
       ],
     ),
+  );
+}
+
+class FuseMapPage extends StatefulWidget {
+  const FuseMapPage({required this.node});
+  final String node;
+
+  @override
+  State<FuseMapPage> createState() => _FuseMapPageState();
+}
+
+class _FuseMapPageState extends State<FuseMapPage> {
+  WebViewController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMap();
+  }
+
+  Future<void> _loadMap() async {
+    try {
+      final controller = WebViewController();
+      await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await controller.setBackgroundColor(const Color(0xFF0B1522));
+      await controller.setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (request) => request.url.startsWith('file:///') ||
+                request.url == 'about:blank'
+            ? NavigationDecision.navigate
+            : NavigationDecision.prevent,
+        onWebResourceError: (error) {
+          if (mounted && error.isForMainFrame == true) {
+            setState(() => _failed = true);
+          }
+        },
+      ));
+      if (!mounted) return;
+      setState(() => _controller = controller);
+      await controller.loadFlutterAsset(
+        'assets/fuse_maps/${widget.node}-interactive.html',
+      );
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LocalPage(
+    title: widget.node,
+    latinTitle: true,
+    body: _failed
+        ? const Center(child: Text('نقشهٔ جعبه فیوز باز نشد.'))
+        : _controller == null
+            ? const Center(child: CircularProgressIndicator())
+            : WebViewWidget(controller: _controller!),
   );
 }
 
