@@ -159,6 +159,73 @@ class LocalPage extends StatelessWidget {
   );
 }
 
+class FrenchConfiguration extends StatelessWidget {
+  const FrenchConfiguration({super.key});
+
+  static const sections = <String, List<(String, String)>>{
+    'قفل درها': [
+      ('قفل کردن درها توسط ریموت کنترل', 'این گزینه فعال انتخاب شود.'),
+      ('قفل اتوماتیک', 'در صورت فعال بودن، بعد از باز کردن قفل درها با ریموت، اگر راننده دری را باز نکند، درها به‌صورت اتوماتیک قفل می‌شوند.'),
+      ('قفل شدن درها در زمان حرکت', 'در صورت فعال بودن، درهای خودرو پس از شروع حرکت قفل می‌شوند.'),
+    ],
+    'اطلاعات سوخت': [
+      ('نوع سوخت', 'گزینهٔ بنزین (Petrol) انتخاب شود.'),
+      ('نوع موتور', 'کدهای ذکرشده در متن منبع: 7LZ، RFN، NFU و N6A. متن مشخص نمی‌کند کدام کد برای هر نسخه انتخاب شود.'),
+      ('درجهٔ مربوط به موتورهای الکل‌سوز', 'این گزینه غیرفعال انتخاب شود.'),
+      ('ظرفیت باک', 'با توجه به ظرفیت باک، گزینهٔ ۵۰ لیتر انتخاب شود.'),
+      ('گاز CNG', 'برای پژو ۲۰۶ صندوق‌دار دوگانه‌سوز J35 این گزینه فعال انتخاب شود. در صورت انتخاب اشتباه، خودرو روی گاز نمی‌رود.'),
+    ],
+    'گوناگون و متفرقه': [
+      ('سمت غربیلک فرمان', 'گزینهٔ سمت چپ (Left hand) انتخاب شود.'),
+      ('تعداد درها', 'برای هاچ‌بک (HB)، گزینهٔ saloon 5 door و برای صندوق‌دار (SD)، گزینهٔ saloon 4 door انتخاب شود.'),
+      ('نوع شیشهٔ جلو', 'گزینهٔ tinted windscreen saloon or estate انتخاب شود.'),
+      ('خودروی آموزش رانندگی', 'این گزینه غیرفعال انتخاب شود.'),
+      ('مد کارخانه', 'این گزینه فعال انتخاب شود.'),
+      ('دزدگیر اصلی پژو', 'این گزینه غیرفعال انتخاب شود.'),
+      ('سیستم ثابت نگه‌دارندهٔ سرعت خودرو', 'اگر کروز کنترل روی خودرو نصب شده، این گزینه فعال انتخاب شود؛ در غیر این صورت، کروز کنترل عمل نمی‌کند.'),
+      ('آموزش کلید', 'گزینهٔ Type texton (نوع کام ۲۰۰۰) انتخاب شود.'),
+    ],
+    'دزدگیر': [
+      ('وجود دزدگیر', 'این گزینه غیرفعال انتخاب شود.'),
+    ],
+    'مد نمایشگاهی': [
+      ('مد نمایشگاهی', 'در صورت فعال بودن، خودرو به حالت اقتصادی (ECO MODE) نمی‌رود و اگر سوئیچ باز بماند و چراغ‌ها روشن باشند، چراغ‌ها خاموش نمی‌شوند. این گزینه غیرفعال (Inactive) انتخاب شود.'),
+    ],
+    'کد شناسایی خودرو': [
+      ('VIN', 'کد شناسایی ۱۷ رقمیِ مختص هر خودرو که طبق متن منبع، در کنار پلاک شاسی نصب می‌شود.'),
+    ],
+  };
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      Text('راهنمای پیکره‌بندی پژو ۲۰۶', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 8),
+      const Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.'),
+      const SizedBox(height: 12),
+      for (final section in sections.entries)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(section.key, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                for (final (label, detail) in section.value) ...[
+                  const Divider(height: 20),
+                  Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(detail, style: const TextStyle(height: 1.6)),
+                ],
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 class FuseBoxes extends StatelessWidget {
   const FuseBoxes({required this.system});
   final String system;
@@ -344,7 +411,8 @@ class Details extends StatelessWidget {
             builder: (_) => switch (titles[i]) {
               'تعمیر نود' => const LocalPage(title: 'تعمیر نود', body: Center(child: Text('به‌زودی ...'))),
               'جعبه فیوز' => FuseBoxes(system: system),
-              'پیکره‌بندی' => const LocalPage(title: 'پیکره‌بندی'),
+              'پیکره‌بندی' => LocalPage(title: 'پیکره‌بندی',
+                body: system == systems[1] ? const FrenchConfiguration() : null),
               _ => SectionPage(system: system, title: titles[i]),
             },
           )),
