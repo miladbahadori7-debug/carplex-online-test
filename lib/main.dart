@@ -200,9 +200,27 @@ class FrenchConfiguration extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Text('راهنمای پیکره‌بندی پژو ۲۰۶', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
-      const Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.'),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF3FC),
+          border: Border.all(color: const Color(0xFFD8E6F4)),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('راهنمای پیکره‌بندی پژو ۲۰۶', style: TextStyle(
+              fontFamily: 'sans-serif', fontSize: 24, fontWeight: FontWeight.bold,
+              color: Color(0xFF125CA8), height: 1.5,
+            )),
+            SizedBox(height: 8),
+            Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.',
+              style: TextStyle(fontFamily: 'sans-serif', fontSize: 15,
+                color: Color(0xFF182D44), height: 1.6)),
+          ],
+        ),
+      ),
       const SizedBox(height: 12),
       for (final section in sections.entries)
         Card(
