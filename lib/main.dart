@@ -170,10 +170,10 @@ class FrenchConfiguration extends StatelessWidget {
     ],
     'اطلاعات سوخت': [
       ('نوع سوخت', 'گزینهٔ بنزین (Petrol) انتخاب شود.'),
-      ('نوع موتور', 'کدهای ذکرشده در متن منبع: 7LZ، RFN، NFU و N6A. متن مشخص نمی‌کند کدام کد برای هر نسخه انتخاب شود.'),
+      ('نوع موتور', 'کدهای موتور: \u20667LZ\u2069، \u2066RFN\u2069، \u2066NFU\u2069 و \u2066N6A\u2069.'),
       ('درجهٔ مربوط به موتورهای الکل‌سوز', 'این گزینه غیرفعال انتخاب شود.'),
-      ('ظرفیت باک', 'با توجه به ظرفیت باک، گزینهٔ ۵۰ لیتر انتخاب شود.'),
-      ('گاز CNG', 'برای پژو ۲۰۶ صندوق‌دار دوگانه‌سوز J35 این گزینه فعال انتخاب شود. در صورت انتخاب اشتباه، خودرو روی گاز نمی‌رود.'),
+      ('ظرفیت باک', 'با توجه به ظرفیت باک، گزینهٔ 50 لیتر انتخاب شود.'),
+      ('گاز CNG', 'برای پژو 206 صندوق‌دار دوگانه‌سوز J35 این گزینه فعال انتخاب شود. در صورت انتخاب اشتباه، خودرو روی گاز نمی‌رود.'),
     ],
     'گوناگون و متفرقه': [
       ('سمت غربیلک فرمان', 'گزینهٔ سمت چپ (Left hand) انتخاب شود.'),
@@ -183,7 +183,7 @@ class FrenchConfiguration extends StatelessWidget {
       ('مد کارخانه', 'این گزینه فعال انتخاب شود.'),
       ('دزدگیر اصلی پژو', 'این گزینه غیرفعال انتخاب شود.'),
       ('سیستم ثابت نگه‌دارندهٔ سرعت خودرو', 'اگر کروز کنترل روی خودرو نصب شده، این گزینه فعال انتخاب شود؛ در غیر این صورت، کروز کنترل عمل نمی‌کند.'),
-      ('آموزش کلید', 'گزینهٔ Type texton (نوع کام ۲۰۰۰) انتخاب شود.'),
+      ('آموزش کلید', 'گزینهٔ Type texton (نوع کام 2000) انتخاب شود.'),
     ],
     'دزدگیر': [
       ('وجود دزدگیر', 'این گزینه غیرفعال انتخاب شود.'),
@@ -192,56 +192,59 @@ class FrenchConfiguration extends StatelessWidget {
       ('مد نمایشگاهی', 'در صورت فعال بودن، خودرو به حالت اقتصادی (ECO MODE) نمی‌رود و اگر سوئیچ باز بماند و چراغ‌ها روشن باشند، چراغ‌ها خاموش نمی‌شوند. این گزینه غیرفعال (Inactive) انتخاب شود.'),
     ],
     'کد شناسایی خودرو': [
-      ('VIN', 'کد شناسایی ۱۷ رقمیِ مختص هر خودرو که طبق متن منبع، در کنار پلاک شاسی نصب می‌شود.'),
+      ('VIN', 'کد شناسایی 17 رقمیِ مختص هر خودرو که طبق متن منبع، در کنار پلاک شاسی نصب می‌شود.'),
     ],
   };
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Container(
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? const Color(0xFF87DEC8) : const Color(0xFF006452);
+    final ink = dark ? const Color(0xFFEEE8DB) : const Color(0xFF182D44);
+    final body = TextStyle(fontFamily: 'BNazanin', fontWeight: FontWeight.bold,
+      fontSize: 20, height: 1.7, color: ink);
+    final heading = body.copyWith(color: accent, fontSize: 26, height: 1.4);
+    return ColoredBox(
+      color: dark ? const Color(0xFF151619) : const Color(0xFFF6F7FA),
+      child: ListView(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEAF3FC),
-          border: Border.all(color: const Color(0xFFD8E6F4)),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('راهنمای پیکره‌بندی پژو ۲۰۶', style: TextStyle(
-              fontFamily: 'sans-serif', fontSize: 24, fontWeight: FontWeight.bold,
-              color: Color(0xFF125CA8), height: 1.5,
-            )),
-            SizedBox(height: 8),
-            Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.',
-              style: TextStyle(fontFamily: 'sans-serif', fontSize: 15,
-                color: Color(0xFF182D44), height: 1.6)),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      for (final section in sections.entries)
-        Card(
-          child: Padding(
+        children: [
+          Container(
             padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: accent.withAlpha(22),
+              border: Border.all(color: accent.withAlpha(65)),
+              borderRadius: BorderRadius.circular(18),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(section.key, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                for (final (label, detail) in section.value) ...[
-                  const Divider(height: 20),
-                  Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(detail, style: const TextStyle(height: 1.6)),
-                ],
+                Text('مالتی‌پلکس فرانسه', style: heading.copyWith(fontSize: 19)),
+                Text('راهنمای پیکره‌بندی پژو 206', style: heading.copyWith(fontSize: 29)),
+                const SizedBox(height: 8),
+                Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.',
+                  style: body),
               ],
             ),
           ),
-        ),
-    ],
-  );
+          for (final section in sections.entries) ...[
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: accent.withAlpha(16),
+                border: Border(right: BorderSide(color: accent, width: 3))),
+              child: Text(section.key, style: heading),
+            ),
+            for (final (label, detail) in section.value) ...[
+              const SizedBox(height: 12),
+              Text(label, style: heading.copyWith(fontSize: 22)),
+              Text(detail, style: body),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class FuseBoxes extends StatelessWidget {

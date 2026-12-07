@@ -22,3 +22,6 @@ flutter:
     - family: BTitr
       fonts:
         - asset: assets/BTitr.ttf
+    - family: BNazanin
+      fonts:
+        - asset: assets/BNazanin.ttf
