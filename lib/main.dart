@@ -610,6 +610,7 @@ class _SectionPageState extends State<SectionPage> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(
                     url: url, fallbackUrl: map['fallbackImage'] as String?,
+                    isTopology: title.trim() == 'توپولوژی شبکه',
                   )),
                 )),
               ));
@@ -647,12 +648,24 @@ Widget _mapIcon(String title) {
 }
 
 class MapPhoto extends StatelessWidget {
-  const MapPhoto({required this.url, this.fallbackUrl, super.key});
+  const MapPhoto({required this.url, this.fallbackUrl, this.isTopology = false, super.key});
   final String url;
   final String? fallbackUrl;
+  final bool isTopology;
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => isTopology
+    ? SizedBox.expand(
+        child: ColoredBox(
+          color: Colors.white,
+          child: InteractiveViewer(
+            minScale: 1, maxScale: 7,
+            child: Center(child: SizedBox(width: double.infinity,
+              child: _articleImage(url, fallbackUrl: fallbackUrl))),
+          ),
+        ),
+      )
+    : ListView(
     padding: const EdgeInsets.fromLTRB(6, 8, 6, 32),
     children: [
       GestureDetector(
