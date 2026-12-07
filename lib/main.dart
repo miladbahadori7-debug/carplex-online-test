@@ -511,7 +511,8 @@ class _SectionPageState extends State<SectionPage> {
 
   bool get isFrenchDiagnostics => widget.system == systems[1] && widget.title == titles[1];
   bool get isFrenchMaps => widget.system == systems[1] && widget.title == 'نقشه‌ها';
-  bool get lightSection => isFrenchDiagnostics || isFrenchMaps;
+  bool get isCommonFaults => widget.title == titles[3];
+  bool get lightSection => isFrenchDiagnostics || isFrenchMaps || isCommonFaults;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -537,15 +538,17 @@ class _SectionPageState extends State<SectionPage> {
           )));
         }
         final data = snapshot.data!;
-        if (isFrenchDiagnostics) {
+        if (isFrenchDiagnostics || isCommonFaults) {
           final published = data['articles'] is List
             ? (data['articles'] as List).whereType<Map<String, dynamic>>().toList()
             : <Map<String, dynamic>>[if (data.isNotEmpty) data];
           final byTitle = {for (final row in published) (row['title'] as String).trim(): row};
           final rows = <Map<String, dynamic>>[
-            for (final title in frenchDiagnostics) byTitle[title] ?? {'title': title},
-            for (final entry in byTitle.entries)
-              if (!frenchDiagnostics.contains(entry.key)) entry.value,
+            if (isCommonFaults) ...published else ...[
+              for (final title in frenchDiagnostics) byTitle[title] ?? {'title': title},
+              for (final entry in byTitle.entries)
+                if (!frenchDiagnostics.contains(entry.key)) entry.value,
+            ],
           ];
           if (rows.isEmpty) return const Center(child: Text('هنوز مطلبی منتشر نشده است.'));
           return ListView.separated(
@@ -571,15 +574,34 @@ class _SectionPageState extends State<SectionPage> {
                     width: 46, height: 46, alignment: Alignment.center,
                     decoration: BoxDecoration(color: accent.withAlpha(24),
                       borderRadius: BorderRadius.circular(12)),
-                    child: index == 0 || index == 1 || index == 2 || index == 3 || index == 17
+                    child: isCommonFaults
+                      ? Icon(switch (rows[i]['icon']) {
+                          'ac' => Icons.ac_unit,
+                          'auto_ac' => Icons.thermostat,
+                          'headlight' => Icons.light_mode_outlined,
+                          'engine' => Icons.car_repair,
+                          'battery' => Icons.battery_alert,
+                          'horn' => Icons.campaign_outlined,
+                          'rear_light' => Icons.turn_right,
+                          'gauge' => Icons.speed,
+                          'wiper' => Icons.water_drop_outlined,
+                          _ => Icons.build_outlined,
+                        }, color: accent)
+                      : index == 0 || index == 1 || index == 2 || index == 3 || index == 17
                       ? CustomPaint(size: const Size.square(30), painter: PartSketch(index, accent))
                       : Icon(index < 0 ? Icons.build_outlined : diagnosticIcons[index], color: accent),
                   ),
-                  title: Text(title, style: const TextStyle(color: Color(0xFF182D44),
-                    fontWeight: FontWeight.bold)),
+                  title: Text(title, style: TextStyle(color: const Color(0xFF182D44),
+                    fontFamily: isCommonFaults ? 'BNazanin' : null,
+                    fontSize: isCommonFaults ? 22 : null, fontWeight: FontWeight.bold)),
                   trailing: Icon(Icons.chevron_left, color: accent),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(appBar: AppBar(title: Text(title)),
+                    builder: (_) => Scaffold(
+                      backgroundColor: isCommonFaults ? const Color(0xFFF0F6FC) : null,
+                      appBar: AppBar(title: Text(title, style: isCommonFaults
+                        ? const TextStyle(fontFamily: 'BNazanin', fontWeight: FontWeight.bold) : null),
+                        backgroundColor: isCommonFaults ? gold : null,
+                        foregroundColor: isCommonFaults ? const Color(0xFF182D44) : null),
                       body: SafeArea(top: false, child: rows[i]['body'] is String
                         ? ArticleView(data: rows[i], system: widget.system, section: widget.title)
                         : const Center(child: Text('هنوز مطلبی منتشر نشده است.')))),
@@ -722,7 +744,8 @@ class ArticleView extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = data['image'] as String? ?? '';
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final commonFault = section == titles[3];
+    final dark = !commonFault && theme.brightness == Brightness.dark;
     final palette = dark
         ? const [Color(0xFFF3CE82), Color(0xFF87DEC8), Color(0xFFCDBAF9)]
         : const [Color(0xFF765000), Color(0xFF006452), Color(0xFF614097)];
@@ -735,11 +758,15 @@ class ArticleView extends StatelessWidget {
               border: Border.all(color: accent.withAlpha(65)),
               borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(system, style: theme.textTheme.labelLarge?.copyWith(color: accent)),
+              Text(system, style: theme.textTheme.labelLarge?.copyWith(color: accent,
+                fontFamily: commonFault ? 'BNazanin' : null,
+                fontWeight: commonFault ? FontWeight.bold : null)),
               if ((data['title'] as String).isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(data['title'] as String, style: theme.textTheme.titleLarge?.copyWith(
-                  height: 1.4, fontSize: 28, color: accent)),
+                  height: 1.4, fontSize: 28, color: accent,
+                  fontFamily: commonFault ? 'BNazanin' : null,
+                  fontWeight: commonFault ? FontWeight.bold : null)),
               ],
             ]),
           ),
@@ -755,10 +782,16 @@ class ArticleView extends StatelessWidget {
                         border: Border(right: BorderSide(color: accent, width: 3))),
                       child: Text(block.trim().substring(3), textDirection: TextDirection.rtl,
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontFamily: section == 'عیب‌یابی' ? 'sans-serif' : null,
+                        style: TextStyle(fontFamily: commonFault ? 'BNazanin'
+                            : section == 'عیب‌یابی' ? 'sans-serif' : null,
+                          fontWeight: commonFault ? FontWeight.bold : null,
                           fontSize: 24, color: accent, height: 1.5)),
                     )
-                  : _diagnosticParagraph(block.trim(), theme, accent, section == 'عیب‌یابی'),
+                  : commonFault
+                    ? Text(block.trim(), textDirection: TextDirection.rtl,
+                        style: const TextStyle(fontFamily: 'BNazanin', fontWeight: FontWeight.bold,
+                          fontSize: 23, height: 1.55, color: Color(0xFF182D44)))
+                    : _diagnosticParagraph(block.trim(), theme, accent, section == 'عیب‌یابی'),
               ),
           if (image.isNotEmpty) Padding(
             padding: const EdgeInsets.only(top: 16),
