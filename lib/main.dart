@@ -196,6 +196,26 @@ class FrenchConfiguration extends StatelessWidget {
     ],
   };
 
+  static final _latin = RegExp(r'[A-Za-z0-9]+(?:[ -]+[A-Za-z0-9]+)*');
+
+  Widget _text(String value, TextStyle style) {
+    final normalized = value.replaceAll('هٔ', 'ه‌ی').replaceAll('ۀ', 'ه‌ی');
+    final spans = <TextSpan>[];
+    var start = 0;
+    for (final match in _latin.allMatches(normalized)) {
+      if (match.start > start) {
+        spans.add(TextSpan(text: normalized.substring(start, match.start)));
+      }
+      spans.add(TextSpan(text: match.group(0),
+        style: const TextStyle(fontFamily: 'Roboto')));
+      start = match.end;
+    }
+    if (start < normalized.length) {
+      spans.add(TextSpan(text: normalized.substring(start)));
+    }
+    return Text.rich(TextSpan(children: spans), style: style);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -220,7 +240,7 @@ class FrenchConfiguration extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text('مالتی‌پلکس فرانسه', style: heading.copyWith(fontSize: 19)),
-                Text('راهنمای پیکره‌بندی پژو 206', style: heading.copyWith(fontSize: 29)),
+                _text('راهنمای پیکره‌بندی پژو 206', heading.copyWith(fontSize: 29)),
                 const SizedBox(height: 8),
                 Text('پیش از تغییر تنظیمات، گزینه‌ها را با نسخه و تجهیزات خودرو تطبیق دهید.',
                   style: body),
@@ -237,8 +257,8 @@ class FrenchConfiguration extends StatelessWidget {
             ),
             for (final (label, detail) in section.value) ...[
               const SizedBox(height: 12),
-              Text(label, style: heading.copyWith(fontSize: 22)),
-              Text(detail, style: body),
+              _text(label, heading.copyWith(fontSize: 22)),
+              _text(detail, body),
             ],
           ],
         ],
