@@ -86,8 +86,64 @@ void main() => runApp(MaterialApp(
   theme: ThemeData(fontFamily: 'BTitr', colorScheme: ColorScheme.fromSeed(seedColor: gold,
     brightness: Brightness.dark), scaffoldBackgroundColor: const Color(0xFF111318)),
   builder: (context, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
-  home: const Home(),
+  home: const Startup(),
 ));
+
+class Startup extends StatefulWidget {
+  const Startup({super.key});
+  @override
+  State<Startup> createState() => _StartupState();
+}
+
+class _StartupState extends State<Startup> {
+  bool ready = false;
+  late final Timer timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer(const Duration(milliseconds: 950), () {
+      if (mounted) setState(() => ready = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ready || MediaQuery.of(context).disableAnimations) return const Home();
+    return Scaffold(
+      backgroundColor: const Color(0xFF151922),
+      body: Center(child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.42, end: 1.0),
+        duration: const Duration(milliseconds: 780),
+        curve: Curves.easeOutCubic,
+        builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+        child: Image.asset('assets/carplex-launch.webp', width: 176, height: 176),
+      )),
+    );
+  }
+}
+
+bool isFreeArticle(String system, String section, String title) =>
+  system == systems[1] && (switch (section) {
+    'عیب‌یابی' => title.trim() == 'استارت',
+    'نقشه‌ها' => const {'توپولوژی شبکه', 'برف پاک کن جلو و عقب'}.contains(title.trim()),
+    'عیوب شایع' => title.trim() == 'کولر با پنل دستی',
+    _ => false,
+  });
+
+void showSubscriptionNotice(BuildContext context) {
+  showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+    title: const Text('ویژهٔ مشترکان'),
+    content: const Text('این بخش به اشتراک نیاز دارد. خرید اشتراک هنوز در این نسخه فعال نیست.'),
+    actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('بستن'))],
+  ));
+}
 
 class Home extends StatelessWidget {
   const Home({super.key});
@@ -130,6 +186,20 @@ class Home extends StatelessWidget {
     ),
     body: SafeArea(top: false, child: CustomScrollView(slivers: [
       const SliverToBoxAdapter(child: HomeSlides()),
+      SliverToBoxAdapter(child: Card(
+        color: Colors.white,
+        margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+        child: ListTile(
+          iconColor: const Color(0xFF103B67),
+          textColor: const Color(0xFF103B67),
+          leading: const Icon(Icons.contact_phone_outlined),
+          title: const Text('راه‌های ارتباطی'),
+          trailing: const Icon(Icons.chevron_left),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const LocalPage(title: 'راه‌های ارتباطی', body: ContactDetails()),
+          )),
+        ),
+      )),
       const SliverToBoxAdapter(child: HomeFeatures()),
       SliverPadding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 28), sliver: SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -140,6 +210,26 @@ class Home extends StatelessWidget {
           onTap: () => openSystem(context, systems[i])),
       )),
     ])),
+  );
+}
+
+class ContactDetails extends StatelessWidget {
+  const ContactDetails({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [
+      for (final (label, value) in const [
+        ('شماره تماس بهادری', '09378160679'),
+        ('شماره تماس کرمی', '09354004049'),
+        ('آیدی اینستاگرام', 'miladcarplex'),
+      ]) Card(color: Colors.white, child: ListTile(
+        title: Text(label, style: const TextStyle(color: Color(0xFF182D44))),
+        subtitle: SelectableText(value, textDirection: TextDirection.ltr,
+          textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFF103B67))),
+      )),
+    ],
   );
 }
 
@@ -447,16 +537,19 @@ class Details extends StatelessWidget {
             foregroundColor: sectionColors[i], child: Icon(icons[i], size: 29)),
           title: Text(titles[i], style: const TextStyle(
             color: Color(0xFF182D44), fontSize: 22, fontWeight: FontWeight.bold)),
-          trailing: Icon(Icons.chevron_left, color: sectionColors[i]),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => switch (titles[i]) {
-              'تعمیر نود' => const LocalPage(title: 'تعمیر نود', body: Center(child: Text('به‌زودی ...'))),
-              'جعبه فیوز' => FuseBoxes(system: system),
-              'پیکره‌بندی' => LocalPage(title: 'پیکره‌بندی',
-                body: system == systems[1] ? const FrenchConfiguration() : null),
-              _ => SectionPage(system: system, title: titles[i]),
-            },
-          )),
+          trailing: Icon(i >= 5 ? Icons.lock_outline : Icons.chevron_left, color: sectionColors[i]),
+          onTap: () {
+            if (i >= 5) {
+              showSubscriptionNotice(context);
+              return;
+            }
+            Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => titles[i] == 'تعمیر نود'
+                ? const LocalPage(title: 'تعمیر نود', body: Center(child: Text('به‌زودی ...',
+                    style: TextStyle(color: Color(0xFF182D44)))))
+                : SectionPage(system: system, title: titles[i]),
+            ));
+          },
         ),
       ),
     )),
@@ -556,6 +649,7 @@ class _SectionPageState extends State<SectionPage> {
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
               final title = rows[i]['title'] as String;
+              final free = isFreeArticle(widget.system, widget.title, title);
               final index = frenchDiagnostics.indexOf(title);
               const accents = [Color(0xFF125CA8), Color(0xFF006D65),
                 Color(0xFF9D3744), Color(0xFF67419A), Color(0xFF805200)];
@@ -594,18 +688,24 @@ class _SectionPageState extends State<SectionPage> {
                   title: Text(title, style: TextStyle(color: const Color(0xFF182D44),
                     fontFamily: isCommonFaults ? 'BNazanin' : null,
                     fontSize: isCommonFaults ? 22 : null, fontWeight: FontWeight.bold)),
-                  trailing: Icon(Icons.chevron_left, color: accent),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      backgroundColor: isCommonFaults ? const Color(0xFFF0F6FC) : null,
-                      appBar: AppBar(title: Text(title, style: isCommonFaults
-                        ? const TextStyle(fontFamily: 'BNazanin', fontWeight: FontWeight.bold) : null),
-                        backgroundColor: isCommonFaults ? gold : null,
-                        foregroundColor: isCommonFaults ? const Color(0xFF182D44) : null),
-                      body: SafeArea(top: false, child: rows[i]['body'] is String
-                        ? ArticleView(data: rows[i], system: widget.system, section: widget.title)
-                        : const Center(child: Text('هنوز مطلبی منتشر نشده است.')))),
-                  )),
+                  trailing: Icon(free ? Icons.chevron_left : Icons.lock_outline, color: accent),
+                  onTap: () {
+                    if (!free) {
+                      showSubscriptionNotice(context);
+                      return;
+                    }
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => Scaffold(
+                        backgroundColor: isCommonFaults ? const Color(0xFFF0F6FC) : null,
+                        appBar: AppBar(title: Text(title, style: isCommonFaults
+                          ? const TextStyle(fontFamily: 'BNazanin', fontWeight: FontWeight.bold) : null),
+                          backgroundColor: isCommonFaults ? gold : null,
+                          foregroundColor: isCommonFaults ? const Color(0xFF182D44) : null),
+                        body: SafeArea(top: false, child: rows[i]['body'] is String
+                          ? ArticleView(data: rows[i], system: widget.system, section: widget.title)
+                          : const Center(child: Text('هنوز مطلبی منتشر نشده است.')))),
+                    ));
+                  },
                 ),
               );
             },
@@ -621,6 +721,7 @@ class _SectionPageState extends State<SectionPage> {
             itemBuilder: (context, index) {
               final map = maps[index];
               final title = map['title'] as String;
+              final free = isFreeArticle(widget.system, widget.title, title);
               final url = map['image'] as String? ?? '';
               return Card(color: Colors.white, surfaceTintColor: Colors.transparent,
                 margin: EdgeInsets.zero, child: ListTile(
@@ -628,16 +729,29 @@ class _SectionPageState extends State<SectionPage> {
                 leading: CircleAvatar(backgroundColor: const Color(0xFFE5F0FF),
                   foregroundColor: const Color(0xFF125CA8), child: _mapIcon(title)),
                 title: Text(title, style: const TextStyle(color: Color(0xFF182D44))),
-                trailing: const Icon(Icons.chevron_left, color: Color(0xFF125CA8)),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(
-                    url: url, fallbackUrl: map['fallbackImage'] as String?,
-                    isTopology: title.trim() == 'توپولوژی شبکه',
-                  )),
-                )),
+                trailing: Icon(free ? Icons.chevron_left : Icons.lock_outline, color: const Color(0xFF125CA8)),
+                onTap: () {
+                  if (!free) {
+                    showSubscriptionNotice(context);
+                    return;
+                  }
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => LocalPage(title: 'نقشه‌ها', body: MapPhoto(
+                      url: url, fallbackUrl: map['fallbackImage'] as String?,
+                      isTopology: title.trim() == 'توپولوژی شبکه',
+                    )),
+                  ));
+                },
               ));
             },
           );
+        }
+        if (widget.title != 'معرفی' &&
+            !isFreeArticle(widget.system, widget.title, data['title']?.toString() ?? '')) {
+          return Center(child: FilledButton.icon(
+            onPressed: () => showSubscriptionNotice(context),
+            icon: const Icon(Icons.lock_outline), label: const Text('ویژهٔ مشترکان'),
+          ));
         }
         return ArticleView(data: data, system: widget.system, section: widget.title);
       },

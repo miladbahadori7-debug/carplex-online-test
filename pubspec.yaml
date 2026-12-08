@@ -13,6 +13,7 @@ dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/carplex-launch.webp
     - assets/slide0.webp
     - assets/slide1.webp
     - assets/slide2.webp

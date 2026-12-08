@@ -31,8 +31,23 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           p = Path('android/app/src/main/AndroidManifest.xml')
-          p.write_text(p.read_text().replace('android:label="carplex"', 'android:label="کارپلکس آزمایشی"'))
+          p.write_text(p.read_text().replace('android:label="carplex"', 'android:label="کارپلکس"'))
           p.write_text(p.read_text().replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1))
+          activity = Path('android/app/src/main/kotlin/app/carplex/preview/carplex/MainActivity.kt')
+          activity.write_text('''package app.carplex.preview.carplex
+
+          import android.os.Bundle
+          import android.view.WindowManager
+          import io.flutter.embedding.android.FlutterActivity
+
+          class MainActivity : FlutterActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                  super.onCreate(savedInstanceState)
+              }
+          }
+          ''')
+          assert 'کارپلکس' in p.read_text()
           PY
       - run: flutter pub get
       - name: Build test APK
