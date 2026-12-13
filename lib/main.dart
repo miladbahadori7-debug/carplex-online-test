@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -154,8 +155,12 @@ Future<void> showSubscriptionNotice(BuildContext context, {bool restoreOnly = fa
   try {
     final owned = await BazaarPurchase.check(buy: buy);
     message = owned ? 'دسترسی ویژه فعال شد.' : 'خریدی در حساب فعلی بازار پیدا نشد.';
-  } catch (_) {
-    message = 'خرید یا بازیابی کامل نشد. ورود به حساب بازار و اتصال اینترنت را بررسی کنید.';
+  } catch (error) {
+    final rawCode = error is PlatformException ? error.code : '';
+    final code = error is TimeoutException ? 'TIMEOUT'
+        : error is StateError ? 'STATE_ERROR'
+        : RegExp(r'^[a-zA-Z0-9_.-]{1,40}$').hasMatch(rawCode) ? rawCode : 'UNKNOWN';
+    message = 'خطای پرداخت | مرحله: ${BazaarPurchase.stage} | کد: $code';
   }
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));

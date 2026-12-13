@@ -8,15 +8,19 @@ class BazaarPurchase {
   static const _key = String.fromEnvironment('BAZAAR_BILLING_RSA_KEY');
   static bool _busy = false;
   static bool owned = false;
+  static String stage = 'تنظیمات پرداخت';
 
   static bool _valid(PurchaseInfo? item) => item != null &&
       item.productId == sku && item.packageName == 'ir.carplex.app' &&
       item.purchaseToken.isNotEmpty && item.purchaseState == PurchaseState.PURCHASED;
 
   static Future<bool> check({required bool buy}) async {
-    if (_key.trim().isEmpty || _busy) throw StateError('Billing unavailable');
+    if (_busy) throw StateError('Billing busy');
+    stage = 'تنظیمات پرداخت';
+    if (_key.trim().isEmpty) throw StateError('Billing unavailable');
     _busy = true;
     try {
+      stage = 'اتصال به بازار';
       final connected = Completer<bool>();
       void signal(bool ok) {
         if (!connected.isCompleted) connected.complete(ok);
@@ -27,11 +31,14 @@ class BazaarPurchase {
       if (!await connected.future.timeout(const Duration(seconds: 15))) {
         throw StateError('Bazaar not connected');
       }
+      stage = 'استعلام خریدهای قبلی';
       final purchases = await FlutterPoolakey.getAllPurchasedProducts()
           .timeout(const Duration(seconds: 20));
       owned = purchases.any(_valid);
       if (!owned && buy) {
+        stage = 'درخواست خرید';
         final result = await FlutterPoolakey.purchase(sku);
+        stage = 'بررسی پاسخ خرید';
         owned = _valid(result);
         if (!owned) throw StateError('Purchase could not be verified');
       }
