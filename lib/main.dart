@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'bazaar_purchase.dart';
 
 const hyundaiKia = 'هیوندا و کیا';
 const systems = [
@@ -137,12 +138,28 @@ bool isFreeArticle(String system, String section, String title) =>
     _ => false,
   });
 
-void showSubscriptionNotice(BuildContext context) {
-  showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-    title: const Text('ویژهٔ مشترکان'),
-    content: const Text('این بخش به اشتراک نیاز دارد. خرید اشتراک هنوز در این نسخه فعال نیست.'),
-    actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('بستن'))],
-  ));
+Future<void> showSubscriptionNotice(BuildContext context, {bool restoreOnly = false}) async {
+  final buy = restoreOnly ? false : await showDialog<bool>(context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('دسترسی دائمی کارپلکس'),
+      content: const Text('یک‌بار خرید کنید. اگر قبلاً خرید کرده‌اید، با همان حساب بازار خریدتان را بازیابی کنید.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('بستن')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('بازیابی خرید')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('خرید از بازار')),
+      ],
+    ));
+  if (buy == null || !context.mounted) return;
+  String message;
+  try {
+    final owned = await BazaarPurchase.check(buy: buy);
+    message = owned ? 'دسترسی ویژه فعال شد.' : 'خریدی در حساب فعلی بازار پیدا نشد.';
+  } catch (_) {
+    message = 'خرید یا بازیابی کامل نشد. ورود به حساب بازار و اتصال اینترنت را بررسی کنید.';
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 class Home extends StatelessWidget {
@@ -170,6 +187,11 @@ class Home extends StatelessWidget {
           title: const Text('کارپلکس', style: TextStyle(color: Colors.white)),
         )),
         const SizedBox(height: 8),
+        ListTile(
+          textColor: const Color(0xFF182D44),
+          title: const Text('بازیابی خرید'),
+          onTap: () => showSubscriptionNotice(context, restoreOnly: true),
+        ),
         for (final system in systems) Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: ListTile(
@@ -510,9 +532,17 @@ class SystemCard extends StatelessWidget {
   }
 }
 
-class Details extends StatelessWidget {
+class Details extends StatefulWidget {
   const Details({required this.system, super.key});
   final String system;
+
+  @override
+  State<Details> createState() => _DetailsState();
+}
+
+class _DetailsState extends State<Details> {
+  String get system => widget.system;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF6F7FA),
@@ -537,11 +567,12 @@ class Details extends StatelessWidget {
             foregroundColor: sectionColors[i], child: Icon(icons[i], size: 29)),
           title: Text(titles[i], style: const TextStyle(
             color: Color(0xFF182D44), fontSize: 22, fontWeight: FontWeight.bold)),
-          trailing: Icon(i >= 5 ? Icons.lock_outline : Icons.chevron_left, color: sectionColors[i]),
-          onTap: () {
-            if (i >= 5) {
-              showSubscriptionNotice(context);
-              return;
+          trailing: Icon(i >= 5 && !BazaarPurchase.owned ? Icons.lock_outline : Icons.chevron_left, color: sectionColors[i]),
+          onTap: () async {
+            if (i >= 5 && !BazaarPurchase.owned) {
+              await showSubscriptionNotice(context);
+              if (!context.mounted || !BazaarPurchase.owned) return;
+              setState(() {});
             }
             Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => titles[i] == 'تعمیر نود'
@@ -649,7 +680,7 @@ class _SectionPageState extends State<SectionPage> {
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
               final title = rows[i]['title'] as String;
-              final free = isFreeArticle(widget.system, widget.title, title);
+              final free = BazaarPurchase.owned || isFreeArticle(widget.system, widget.title, title);
               final index = frenchDiagnostics.indexOf(title);
               const accents = [Color(0xFF125CA8), Color(0xFF006D65),
                 Color(0xFF9D3744), Color(0xFF67419A), Color(0xFF805200)];
@@ -689,9 +720,10 @@ class _SectionPageState extends State<SectionPage> {
                     fontFamily: isCommonFaults ? 'BNazanin' : null,
                     fontSize: isCommonFaults ? 22 : null, fontWeight: FontWeight.bold)),
                   trailing: Icon(free ? Icons.chevron_left : Icons.lock_outline, color: accent),
-                  onTap: () {
+                  onTap: () async {
                     if (!free) {
-                      showSubscriptionNotice(context);
+                      await showSubscriptionNotice(context);
+                      if (mounted) setState(() {});
                       return;
                     }
                     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -721,7 +753,7 @@ class _SectionPageState extends State<SectionPage> {
             itemBuilder: (context, index) {
               final map = maps[index];
               final title = map['title'] as String;
-              final free = isFreeArticle(widget.system, widget.title, title);
+              final free = BazaarPurchase.owned || isFreeArticle(widget.system, widget.title, title);
               final url = map['image'] as String? ?? '';
               return Card(color: Colors.white, surfaceTintColor: Colors.transparent,
                 margin: EdgeInsets.zero, child: ListTile(
@@ -730,9 +762,10 @@ class _SectionPageState extends State<SectionPage> {
                   foregroundColor: const Color(0xFF125CA8), child: _mapIcon(title)),
                 title: Text(title, style: const TextStyle(color: Color(0xFF182D44))),
                 trailing: Icon(free ? Icons.chevron_left : Icons.lock_outline, color: const Color(0xFF125CA8)),
-                onTap: () {
+                onTap: () async {
                   if (!free) {
-                    showSubscriptionNotice(context);
+                    await showSubscriptionNotice(context);
+                    if (mounted) setState(() {});
                     return;
                   }
                   Navigator.of(context).push(MaterialPageRoute<void>(
@@ -746,11 +779,14 @@ class _SectionPageState extends State<SectionPage> {
             },
           );
         }
-        if (widget.title != 'معرفی' &&
+        if (!BazaarPurchase.owned && widget.title != 'معرفی' &&
             !isFreeArticle(widget.system, widget.title, data['title']?.toString() ?? '')) {
           return Center(child: FilledButton.icon(
-            onPressed: () => showSubscriptionNotice(context),
-            icon: const Icon(Icons.lock_outline), label: const Text('ویژهٔ مشترکان'),
+            onPressed: () async {
+              await showSubscriptionNotice(context);
+              if (mounted) setState(() {});
+            },
+            icon: const Icon(Icons.lock_outline), label: const Text('دسترسی ویژه'),
           ));
         }
         return ArticleView(data: data, system: widget.system, section: widget.title);
