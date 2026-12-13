@@ -71,6 +71,21 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Update Poolakey repositories for current Gradle
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          plugins = json.loads(Path('.flutter-plugins-dependencies').read_text())
+          plugin = next(p for p in plugins['plugins']['android'] if p['name'] == 'flutter_poolakey')
+          gradle = Path(plugin['path']) / 'android' / 'build.gradle'
+          text = gradle.read_text()
+          updated = re.sub(r'(?m)^([ \t]*)jcenter\s*\(\s*\)[ \t]*;?[ \t]*$', r'\1mavenCentral()', text)
+          gradle.write_text(updated)
+          PY
+
       - name: Build signed release APK
         env:
           CARPLEX_KEYSTORE_BASE64: ${{ secrets.CARPLEX_KEYSTORE_BASE64 }}
