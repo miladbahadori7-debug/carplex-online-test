@@ -42,7 +42,12 @@ class BazaarPurchase {
         }
         return true;
       });
-      await FlutterPoolakey.connect(_key.trim()).timeout(const Duration(seconds: 15));
+      // This plugin version reports connection status via callbacks but
+      // does not complete the native connect method result.
+      unawaited(FlutterPoolakey.connect(_key.trim()).then<void>((_) {},
+          onError: (Object error, StackTrace stack) {
+        if (!connected.isCompleted) connected.completeError(error, stack);
+      }));
       final failure = await connected.future.timeout(const Duration(seconds: 15));
       if (failure != null) throw PlatformException(code: failure);
       stage = 'استعلام خریدهای قبلی';
