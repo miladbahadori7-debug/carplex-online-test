@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+
 import 'package:flutter_poolakey/flutter_poolakey.dart';
 import 'package:flutter_poolakey/purchase_info.dart';
 
 class BazaarPurchase {
+  static const _channel = MethodChannel('ir.cafebazaar.flutter_poolakey');
   static const sku = 'carplex_premium';
   static const _key = String.fromEnvironment('BAZAAR_BILLING_RSA_KEY');
   static bool _busy = false;
@@ -21,16 +24,27 @@ class BazaarPurchase {
     _busy = true;
     try {
       stage = 'اتصال به بازار';
-      final connected = Completer<bool>();
-      void signal(bool ok) {
-        if (!connected.isCompleted) connected.complete(ok);
-      }
-      await FlutterPoolakey.connect(_key.trim(), onSucceed: () => signal(true),
-        onFailed: () => signal(false), onDisconnected: () => signal(false))
-        .timeout(const Duration(seconds: 15));
-      if (!await connected.future.timeout(const Duration(seconds: 15))) {
-        throw StateError('Bazaar not connected');
-      }
+      final connected = Completer<String?>();
+      _channel.setMethodCallHandler((call) async {
+        if (!connected.isCompleted) {
+          if (call.method == 'connectionSucceed') {
+            connected.complete(null);
+          } else if (call.method == 'connectionFailed') {
+            final reason = call.arguments;
+            final kind = reason is String
+                ? RegExp(r'^(?:[A-Za-z0-9_$]+\.)*([A-Za-z_$][A-Za-z0-9_$]{0,39})(?=:|$)')
+                    .firstMatch(reason)?.group(1)
+                : null;
+            connected.complete(kind?.replaceAll(r'$', '_') ?? 'CONNECT_FAILED');
+          } else if (call.method == 'disconnected') {
+            connected.complete('DISCONNECTED');
+          }
+        }
+        return true;
+      });
+      await FlutterPoolakey.connect(_key.trim()).timeout(const Duration(seconds: 15));
+      final failure = await connected.future.timeout(const Duration(seconds: 15));
+      if (failure != null) throw PlatformException(code: failure);
       stage = 'استعلام خریدهای قبلی';
       final purchases = await FlutterPoolakey.getAllPurchasedProducts()
           .timeout(const Duration(seconds: 20));
@@ -49,6 +63,7 @@ class BazaarPurchase {
       } catch (_) {
         // Connection cleanup must not hide the purchase result.
       }
+      _channel.setMethodCallHandler(null);
       _busy = false;
     }
   }
