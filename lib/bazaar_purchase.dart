@@ -10,7 +10,9 @@ class BazaarPurchase {
   static const sku = 'carplex_premium';
   static const _key = String.fromEnvironment('BAZAAR_BILLING_RSA_KEY');
   static bool _busy = false;
-  static bool owned = false;
+  // Never persist or transfer entitlement with the APK or app data.
+  static bool _owned = false;
+  static bool get owned => _owned;
   static String stage = 'تنظیمات پرداخت';
 
   static bool _valid(PurchaseInfo? item) => item != null &&
@@ -19,6 +21,7 @@ class BazaarPurchase {
 
   static Future<bool> check({required bool buy}) async {
     if (_busy) throw StateError('Billing busy');
+    _owned = false;
     stage = 'تنظیمات پرداخت';
     if (_key.trim().isEmpty) throw StateError('Billing unavailable');
     _busy = true;
@@ -53,15 +56,19 @@ class BazaarPurchase {
       stage = 'استعلام خریدهای قبلی';
       final purchases = await FlutterPoolakey.getAllPurchasedProducts()
           .timeout(const Duration(seconds: 20));
-      owned = purchases.any(_valid);
-      if (!owned && buy) {
+      _owned = purchases.any(_valid);
+      if (!_owned && buy) {
         stage = 'درخواست خرید';
         final result = await FlutterPoolakey.purchase(sku);
         stage = 'بررسی پاسخ خرید';
-        owned = _valid(result);
-        if (!owned) throw StateError('Purchase could not be verified');
+        if (!_valid(result)) throw StateError('Purchase could not be verified');
+        stage = 'تأیید مالکیت در بازار';
+        final confirmed = await FlutterPoolakey.getAllPurchasedProducts()
+            .timeout(const Duration(seconds: 20));
+        _owned = confirmed.any(_valid);
+        if (!_owned) throw StateError('Ownership could not be verified');
       }
-      return owned;
+      return _owned;
     } finally {
       try {
         await FlutterPoolakey.disconnect().timeout(const Duration(seconds: 5));
