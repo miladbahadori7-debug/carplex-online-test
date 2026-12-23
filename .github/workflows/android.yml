@@ -36,7 +36,25 @@ jobs:
           text = manifest.read_text()
           text = text.replace('android:label="carplex"', 'android:label="کارپلکس"')
           text = text.replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
-          manifest.write_text(text)
+          if '<application' not in text or 'android:allowBackup' in text:
+              raise SystemExit('Unexpected Flutter manifest backup configuration')
+          manifest.write_text(text.replace('<application', '<application android:allowBackup="false"', 1))
+
+          activity = Path('android/app/src/main/kotlin/ir/carplex/carplex/MainActivity.kt')
+          activity.read_text()  # Fail the build if the template path changed.
+          activity.write_text('''package ir.carplex.carplex
+
+          import android.os.Bundle
+          import android.view.WindowManager
+          import io.flutter.embedding.android.FlutterActivity
+
+          class MainActivity : FlutterActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                  super.onCreate(savedInstanceState)
+              }
+          }
+          ''')
 
           root_gradle = Path('android/build.gradle.kts')
           root_text = root_gradle.read_text()
@@ -108,7 +126,7 @@ jobs:
             echo "Bazaar billing RSA public key is missing."
             exit 1
           fi
-          flutter build apk --release --build-number=3 \
+          flutter build apk --release --build-number=4 \
             --dart-define="BAZAAR_BILLING_RSA_KEY=$BAZAAR_BILLING_RSA_KEY" \
             --dart-define="CARPLEX_API=$CARPLEX_API" \
             --dart-define="CARPLEX_CLOUD_URL=$CARPLEX_CLOUD_URL" \
