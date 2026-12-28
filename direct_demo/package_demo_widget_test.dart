@@ -56,8 +56,14 @@ void main() {
     await tester.runAsync(() => tester.tap(find.text('مالتی‌پلکس فرانسه')));
     await tester.pump();
     await waitFor(find.text('نمونهٔ آزمایشی؛ بدون فایل واقعی'));
-    await tester.tap(find.text('بستن'));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => tester.tap(find.text('بستن')));
+    await waitFor(find.byWidgetPredicate((widget) =>
+      widget is FilledButton && widget.enabled &&
+      widget.child is Text &&
+      (widget.child as Text).data == 'بررسی / تازه‌سازی دسترسی',
+    ));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(AlertDialog), findsNothing);
     await signIn('test-b');
     expect(find.text('قفل'), findsNWidgets(3));
     expect(find.text('فعال'), findsNothing);
