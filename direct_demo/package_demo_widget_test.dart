@@ -154,9 +154,13 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 20));
       }
-      expect(finder, findsOneWidget);
+      expect(finder, findsOneWidget, reason: 'Expected state on the package access screen');
     }
 
+    // Dispose the purchase navigator and its pushed form before opening
+    // the standalone package screen in this test.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     await tester.runAsync(() => tester.pumpWidget(const MaterialApp(home: PackageDemoPage())));
     await waitForAccess(find.text('حالت مهمان'));
     await tester.enterText(find.byType(TextField), accountToken!);
