@@ -1,0 +1,77 @@
+name: Carplex internal APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [direct-package-test-v2]
+    paths: ['.github/workflows/direct-internal-apk.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/direct-package-test-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build signed internal release
+        shell: bash
+        run: |
+          project="$RUNNER_TEMP/carplex_internal"
+          flutter create --platforms android --org ir.carplex --project-name internal_demo "$project"
+          cp lib/purchase_preview.dart lib/package_demo_page.dart "$project/lib/"
+          cd "$project"
+          python3 - <<'PY'
+          from pathlib import Path
+          m = Path('android/app/src/main/AndroidManifest.xml')
+          s = m.read_text().replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application android:usesCleartextTraffic="true"', 1).replace('android:label="internal_demo"', 'android:label="Carplex Internal Test"')
+          m.write_text(s)
+          g = Path('android/app/build.gradle.kts')
+          s = g.read_text()
+          old = 'signingConfig = signingConfigs.getByName("debug")'
+          assert old in s and 'ir.carplex.internal_demo' in s
+          g.write_text(s.replace(old, 'signingConfig = null'))
+          PY
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+          import 'purchase_preview.dart';
+          import 'package_demo_page.dart';
+
+          void main() => runApp(const MaterialApp(home: InternalHome()));
+          class InternalHome extends StatelessWidget {
+            const InternalHome({super.key});
+            @override
+            Widget build(BuildContext context) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                appBar: AppBar(title: const Text('کارپلکس | تست داخلی')),
+                body: ListView(padding: const EdgeInsets.all(24), children: [
+                  const Text('فقط برای تست محلی؛ اطلاعات واقعی وارد نکنید.'),
+                  FilledButton(onPressed: () => showPurchasePreview(context, 'مالتی‌پلکس فرانسه'), child: const Text('آزمایش فرم خرید')),
+                  OutlinedButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PackageDemoPage())), child: const Text('آزمایش دسترسی پکیج‌ها')),
+                ]),
+              ),
+            );
+          }
+          DART
+          flutter build apk --release
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          pass="$(openssl rand -hex 24)"
+          keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/internal.p12" -storepass "$pass" -keypass "$pass" -alias internal -keyalg RSA -keysize 2048 -validity 365 -dname 'CN=Carplex Internal Test'
+          unsigned="$(find build/app/outputs -type f \( -name app-release.apk -o -name app-release-unsigned.apk \) -print -quit)"
+          test -n "$unsigned"
+          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/internal.p12" --ks-pass "pass:$pass" --out "$RUNNER_TEMP/carplex-internal-release.apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify "$RUNNER_TEMP/carplex-internal-release.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carplex-internal-release
+          path: ${{ runner.temp }}/carplex-internal-release.apk
+          if-no-files-found: error
