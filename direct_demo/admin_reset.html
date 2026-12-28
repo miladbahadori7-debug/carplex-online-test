@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل آزمایشی کارپلکس</title>
+<style>body{font:16px/1.8 Tahoma,sans-serif;background:#f0f5fa;color:#182d44;margin:0}main{max-width:520px;margin:32px auto;padding:24px;background:white;border-radius:16px}label{display:block;margin:16px 0}input:not([type=checkbox]),select{display:block;width:100%;box-sizing:border-box;padding:8px}button{font:inherit;padding:8px 12px;cursor:pointer} [hidden]{display:none}</style>
+<main><h1>پنل بازیابی رمز کارپلکس</h1><p>فقط برای حساب‌های تست. لینک روی همین کامپیوتر کار می‌کند.</p>
+<form id="issue">
+<label>کلید مدیر آزمایشی <input id="admin" type="password" dir="ltr" autocomplete="off" required></label>
+<label>حساب <select id="account"><option value="test-a">حساب تست اول</option><option value="test-b">حساب تست دوم</option></select></label>
+<label><input type="checkbox" required> مالکیت حساب را بررسی کرده‌ام.</label>
+<button id="create">ساخت لینک بازیابی</button>
+</form>
+<p id="status" role="status"></p>
+<section id="result" hidden><label>لینک یک‌بارمصرف <input id="link" dir="ltr" readonly></label>
+<button id="copy" type="button">کپی لینک</button></section></main>
+<script>
+const get = id => document.getElementById(id);
+get('issue').onsubmit = async event => {
+  event.preventDefault();
+  get('result').hidden = true; get('link').value = ''; get('status').textContent = '';
+  get('create').disabled = true;
+  try {
+    const response = await fetch('/admin/reset-link', {method:'POST', headers:{
+      'Content-Type':'application/json', 'Authorization':'Bearer ' + get('admin').value.trim()},
+      body:JSON.stringify({account:get('account').value})});
+    if (!response.ok) {
+      get('status').textContent = response.status === 403 ? 'کلید مدیر معتبر نیست.' : 'لینک ساخته نشد.';
+      return;
+    }
+    get('link').value = (await response.json()).link;
+    get('result').hidden = false;
+    get('status').textContent = 'لینک ساخته شد و تا ۱۵ دقیقه معتبر است.';
+  } catch (_) { get('status').textContent = 'ارتباط با سرور برقرار نشد.'; }
+  finally { get('create').disabled = false; }
+};
+get('copy').onclick = async () => {
+  const link = get('link');
+  try { await navigator.clipboard.writeText(link.value); get('status').textContent = 'لینک کپی شد.'; }
+  catch (_) { link.select(); get('status').textContent = 'لینک انتخاب شد؛ آن را دستی کپی کنید.'; }
+};
+</script>
+</html>
