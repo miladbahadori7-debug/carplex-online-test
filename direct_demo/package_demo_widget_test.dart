@@ -13,21 +13,26 @@ void main() {
     HttpOverrides.global = LocalHttp();
     addTearDown(() => HttpOverrides.global = previous);
     final tokens = jsonDecode(File(Platform.environment['DEMO_LOG']!).readAsLinesSync()[1]) as Map;
-    await tester.runAsync(() async {
+    final seeded = await tester.runAsync(() async {
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
       try {
         for (final package in ['france', 'max3']) {
           final req = await client.postUrl(Uri.parse('http://127.0.0.1:8765/admin/activate'));
           req.headers.set('Authorization', 'Bearer ${tokens['admin']}');
-          req.write(jsonEncode({'account': 'test-a', 'package': package}));
+          final payload = utf8.encode(jsonEncode({'account': 'test-a', 'package': package}));
+          req.headers.contentType = ContentType.json;
+          req.contentLength = payload.length;
+          req.add(payload);
           final response = await req.close().timeout(const Duration(seconds: 5));
-          expect(response.statusCode, 200);
-          await response.drain<void>();
+          final body = await response.transform(utf8.decoder).join();
+          expect(response.statusCode, 200, reason: 'Activating $package: $body');
         }
+        return true;
       } finally {
         client.close(force: true);
       }
     });
+    expect(seeded, isTrue, reason: 'Package activation must succeed before testing the UI');
     Future<void> waitFor(Finder finder) async {
       for (var i = 0; i < 100; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
