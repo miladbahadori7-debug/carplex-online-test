@@ -202,5 +202,48 @@ void main() {
     await tester.runAsync(() => tester.tap(france));
     await tester.pump();
     await waitForAccess(find.text('نمونهٔ آزمایشی؛ بدون فایل واقعی'));
+
+    final recovered = await tester.runAsync(() async {
+      final base = Uri.parse('http://127.0.0.1:8765');
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+      Future<dynamic> call(String path, int expected, {Map<String, String>? data, String? token}) async {
+        final uri = base.replace(path: path);
+        final request = data == null ? await client.getUrl(uri) : await client.postUrl(uri);
+        if (token != null) request.headers.set('Authorization', 'Bearer $token');
+        if (data != null) {
+          final bytes = utf8.encode(jsonEncode(data));
+          request.headers.contentType = ContentType.json;
+          request.contentLength = bytes.length;
+          request.add(bytes);
+        }
+        final response = await request.close().timeout(const Duration(seconds: 5));
+        final body = await response.transform(utf8.decoder).join().timeout(const Duration(seconds: 5));
+        expect(response.statusCode, expected, reason: 'Recovery flow: $path');
+        return jsonDecode(body);
+      }
+
+      try {
+        final link = await call('/admin/reset-link', 200,
+          data: {'account': number}, token: tokens['admin'] as String) as Map;
+        final resetToken = Uri.parse(link['link'] as String).fragment;
+        expect(resetToken, isNotEmpty);
+        const newPassword = 'carplex-recovered-demo-password';
+        final reset = {'token': resetToken, 'password': newPassword};
+        await call('/reset', 200, data: reset);
+        await call('/reset', 400, data: reset);
+        await call('/my-packages', 401, token: accountToken);
+        await call('/login', 401, data: {'account': number, 'password': password});
+        final login = await call('/login', 200,
+          data: {'account': number, 'password': newPassword}) as Map;
+        final freshToken = login['token'] as String;
+        expect(await call('/my-packages', 200, token: freshToken), ['france']);
+        await call('/content/france', 200, token: freshToken);
+        await call('/content/max3', 403, token: freshToken);
+        return true;
+      } finally {
+        client.close(force: true);
+      }
+    });
+    expect(recovered, isTrue, reason: 'The registered account must keep its package after password recovery');
   });
 }
