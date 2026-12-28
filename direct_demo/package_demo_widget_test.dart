@@ -121,7 +121,7 @@ void main() {
     await tester.enterText(field('رمز عبور'), password);
     await submit('ورود', success);
 
-    final grants = await tester.runAsync(() async {
+    final accountToken = await tester.runAsync(() async {
       final base = Uri.parse('http://127.0.0.1:8765');
       final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
       try {
@@ -142,11 +142,61 @@ void main() {
           expect(result.statusCode, entry.value);
           if (entry.key == '/my-packages') expect(jsonDecode(text), isEmpty);
         }
+        return token;
+      } finally {
+        client.close(force: true);
+      }
+    });
+    expect(accountToken, isNotNull);
+
+    Future<void> waitForAccess(Finder finder) async {
+      for (var i = 0; i < 140 && finder.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(finder, findsOneWidget);
+    }
+
+    await tester.runAsync(() => tester.pumpWidget(const MaterialApp(home: PackageDemoPage())));
+    await waitForAccess(find.text('حالت مهمان'));
+    await tester.enterText(find.byType(TextField), accountToken!);
+    final refresh = find.widgetWithText(FilledButton, 'بررسی / تازه‌سازی دسترسی');
+    await tester.runAsync(() => tester.tap(refresh));
+    await tester.pump();
+    await waitForAccess(find.text('حساب آزمایشی متصل است'));
+    expect(find.text('قفل'), findsNWidgets(3));
+    expect(find.text('فعال'), findsNothing);
+
+    final tokens = jsonDecode(File(Platform.environment['DEMO_LOG']!).readAsLinesSync()[1]) as Map;
+    final activated = await tester.runAsync(() async {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+      try {
+        final request = await client.postUrl(Uri.parse('http://127.0.0.1:8765/admin/activate'));
+        request.headers.set('Authorization', 'Bearer ${tokens['admin']}');
+        request.headers.contentType = ContentType.json;
+        final data = utf8.encode(jsonEncode({'account': number, 'package': 'france'}));
+        request.contentLength = data.length;
+        request.add(data);
+        final response = await request.close().timeout(const Duration(seconds: 5));
+        final body = await response.transform(utf8.decoder).join().timeout(const Duration(seconds: 5));
+        expect(response.statusCode, 200, reason: 'Activating France: $body');
         return true;
       } finally {
         client.close(force: true);
       }
     });
-    expect(grants, isTrue);
+    expect(activated, isTrue);
+
+    await tester.runAsync(() => tester.tap(refresh));
+    await tester.pump();
+    final france = find.widgetWithText(ListTile, 'مالتی‌پلکس فرانسه');
+    await waitForAccess(find.descendant(of: france, matching: find.text('فعال')));
+    expect(find.text('فعال'), findsOneWidget);
+    expect(find.text('قفل'), findsNWidgets(2));
+    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+    expect(tiles.where((tile) => tile.onTap == null), hasLength(2));
+    await tester.runAsync(() => tester.tap(france));
+    await tester.pump();
+    await waitForAccess(find.text('نمونهٔ آزمایشی؛ بدون فایل واقعی'));
   });
 }
