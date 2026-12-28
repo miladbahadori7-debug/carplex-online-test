@@ -1,5 +1,6 @@
 """Local demo only. Uses fake accounts and sample content; do not deploy."""
 import json
+import re
 import secrets
 import sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -14,6 +15,11 @@ def make_server(db_path, port=0):
     db = sqlite3.connect(db_path, check_same_thread=False)
     db.execute('CREATE TABLE IF NOT EXISTS access (account TEXT, package TEXT, PRIMARY KEY(account, package))')
     reset_demo.init(db)
+    db.execute('CREATE TABLE IF NOT EXISTS profile (phone TEXT PRIMARY KEY, first TEXT NOT NULL, last TEXT NOT NULL)')
+
+    def known(account):
+        return isinstance(account, str) and (account in ('test-a', 'test-b') or
+            db.execute('SELECT 1 FROM profile WHERE phone=?', (account,)).fetchone() is not None)
     tokens = {name: secrets.token_urlsafe(32) for name in ('test-a', 'test-b', 'admin')}
     accounts = {tokens[name]: name for name in ('test-a', 'test-b')
                 if not db.execute('SELECT 1 FROM demo_password WHERE account=?', (name,)).fetchone()}
@@ -61,7 +67,7 @@ def make_server(db_path, port=0):
             return self.reply(200, {'package': PACKAGES[package], 'content': 'نمونهٔ آزمایشی؛ بدون فایل واقعی'})
 
         def do_POST(self):
-            if self.path in ('/admin/reset-link', '/reset', '/login'):
+            if self.path in ('/admin/reset-link', '/reset', '/login', '/register'):
                 return self.handle_account()
             if self.path != '/admin/activate':
                 return self.reply(404, {'error': 'not found'})
@@ -73,7 +79,7 @@ def make_server(db_path, port=0):
                     raise ValueError()
                 body = json.loads(self.rfile.read(size))
                 account, package = body['account'], body['package']
-                if account not in ('test-a', 'test-b') or not isinstance(package, str) or package not in PACKAGES:
+                if not known(account) or not isinstance(package, str) or package not in PACKAGES:
                     raise ValueError()
             except (ValueError, KeyError, TypeError):
                 return self.reply(400, {'error': 'invalid account or package'})
@@ -93,9 +99,24 @@ def make_server(db_path, port=0):
                     raise ValueError()
             except (ValueError, TypeError):
                 return self.reply(400, {'error': 'invalid request'})
+            if self.path == '/register':
+                phone, first, last, password = (body.get(k) for k in ('account', 'first', 'last', 'password'))
+                if (not isinstance(phone, str) or not re.fullmatch(r'09[0-9]{9}', phone)
+                    or any(not isinstance(n, str) or not 1 <= len(n.strip()) <= 60 for n in (first, last))
+                    or not isinstance(password, str) or not 12 <= len(password) <= 128):
+                    return self.reply(400, {'error': 'invalid registration'})
+                if known(phone):
+                    return self.reply(409, {'error': 'account already exists'})
+                salt = secrets.token_bytes(16)
+                with db:
+                    db.execute('INSERT INTO profile VALUES (?, ?, ?)', (phone, first.strip(), last.strip()))
+                    db.execute('INSERT INTO demo_password VALUES (?, ?, ?)', (phone, salt, reset_demo.password_hash(password, salt)))
+                token = secrets.token_urlsafe(32)
+                accounts[token] = phone
+                return self.reply(201, {'token': token})
             if self.path == '/admin/reset-link':
                 account = body.get('account')
-                if account not in ('test-a', 'test-b'):
+                if not known(account):
                     return self.reply(400, {'error': 'invalid account'})
                 token = reset_demo.issue(db, account)
                 return self.reply(200, {'link': f'http://127.0.0.1:{self.server.server_port}/reset#{token}'})
