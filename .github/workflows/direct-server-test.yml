@@ -1,0 +1,74 @@
+name: Carplex direct server tests
+
+on:
+  push:
+    branches: [direct-package-test-v2]
+
+permissions:
+  contents: read
+
+jobs:
+  server-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test package access and password reset
+        env:
+          PYTHONPATH: direct_demo
+        run: |
+          python3 - <<'PY'
+          import json
+          from threading import Thread
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          from server_demo import make_server
+
+          server, tokens = make_server(':memory:')
+          worker = Thread(target=server.serve_forever)
+          worker.start()
+          base = f'http://127.0.0.1:{server.server_port}'
+
+          def request(path, token=None, body=None):
+              headers = {'Authorization': 'Bearer ' + token} if token else {}
+              data = json.dumps(body).encode() if body is not None else None
+              try:
+                  with urlopen(Request(base + path, data=data, headers=headers), timeout=5) as response:
+                      raw = response.read()
+                      return response.status, json.loads(raw) if response.headers.get_content_type() == 'application/json' else raw
+              except HTTPError as error:
+                  return error.code, None
+
+          try:
+              a, b, admin = (tokens[key] for key in ('test-a', 'test-b', 'admin'))
+              assert request('/packages')[0] == 200
+              assert request('/content/france')[0] == 401
+              assert request('/content/france', a)[0] == 403
+              for package in ('france', 'max3'):
+                  grant = {'account': 'test-a', 'package': package}
+                  assert request('/admin/activate', a, grant)[0] == 403
+                  assert request('/admin/activate', admin, grant)[0] == 200
+                  assert request('/content/' + package, a)[0] == 200
+                  assert request('/content/' + package, b)[0] == 403
+              assert request('/content/maxfuzz0', a)[0] == 403
+              assert request('/my-packages', a) == (200, ['france', 'max3'])
+              assert request('/admin')[0] == 200
+              account = {'account': 'test-a'}
+              assert request('/admin/reset-link', a, account)[0] == 403
+              status, result = request('/admin/reset-link', admin, account)
+              assert status == 200
+              link = result['link']
+              assert link.startswith(base + '/reset#') and request('/reset')[0] == 200
+              reset = {'token': link.split('#', 1)[1], 'password': 'test-only-password'}
+              assert request('/reset', body=reset)[0] == 200
+              assert request('/reset', body=reset)[0] == 400
+              assert request('/my-packages', a)[0] == 401
+              status, session = request('/login', body={**account, 'password': reset['password']})
+              assert status == 200
+              assert request('/my-packages', session['token']) == (200, ['france', 'max3'])
+              assert request('/my-packages', b) == (200, [])
+              print('PASS: guest catalog, package isolation, additive grants, one-time reset, session revocation and retained purchases')
+          finally:
+              server.shutdown()
+              worker.join()
+              server.server_close()
+          PY
