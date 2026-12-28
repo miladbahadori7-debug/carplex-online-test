@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carplex_demo_ci/package_demo_page.dart';
+import 'package:carplex_demo_ci/purchase_preview.dart';
 
 class LocalHttp extends HttpOverrides {}
 
@@ -67,5 +68,85 @@ void main() {
     await signIn('test-b');
     expect(find.text('قفل'), findsNWidgets(3));
     expect(find.text('فعال'), findsNothing);
+  });
+
+  testWidgets('Purchase form registers and signs in without granting packages', (tester) async {
+    final previous = HttpOverrides.current;
+    HttpOverrides.global = LocalHttp();
+    addTearDown(() => HttpOverrides.global = previous);
+    await tester.binding.setSurfaceSize(const Size(900, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    const number = '09000000061';
+    const password = 'carplex-widget-demo-password';
+    final success = find.text('وارد حساب شدید. ثبت و پرداخت سفارش هنوز راه‌اندازی نشده است.');
+    Finder field(String label) => find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == label);
+    Future<void> submit(String title, Finder result) async {
+      final button = find.widgetWithText(FilledButton, title);
+      await tester.ensureVisible(button);
+      await tester.runAsync(() => tester.tap(button));
+      for (var i = 0; i < 140 && result.evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(result, findsOneWidget, reason: 'Unexpected result after $title');
+    }
+
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(
+      builder: (context) => TextButton(
+        onPressed: () => showPurchasePreview(context, 'مالتی‌پلکس فرانسه'),
+        child: const Text('باز کردن پکیج'),
+      ),
+    ))));
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('باز کردن پکیج'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادامهٔ خرید'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('نام'), 'کاربر');
+    await tester.enterText(field('نام خانوادگی'), 'آزمایشی');
+    await tester.enterText(field('شماره موبایل'), '۰۹۰۰۰۰۰۰۰۶۱');
+    await tester.enterText(field('رمز عبور'), password);
+    await submit('ثبت‌نام', success);
+
+    final signOut = find.text('خروج از حساب آزمایشی');
+    await tester.ensureVisible(signOut);
+    await tester.tap(signOut);
+    await tester.pump();
+    expect(success, findsNothing);
+    expect(field('نام'), findsNothing);
+    await tester.enterText(field('رمز عبور'), 'incorrect-demo-password');
+    await submit('ورود', find.text('شماره یا رمز عبور درست نیست.'));
+    await tester.enterText(field('رمز عبور'), password);
+    await submit('ورود', success);
+
+    final grants = await tester.runAsync(() async {
+      final base = Uri.parse('http://127.0.0.1:8765');
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+      try {
+        final login = await client.postUrl(base.replace(path: '/login'));
+        final data = utf8.encode(jsonEncode({'account': number, 'password': password}));
+        login.headers.contentType = ContentType.json;
+        login.contentLength = data.length;
+        login.add(data);
+        final response = await login.close().timeout(const Duration(seconds: 5));
+        final body = await response.transform(utf8.decoder).join().timeout(const Duration(seconds: 5));
+        expect(response.statusCode, 200);
+        final token = (jsonDecode(body) as Map)['token'] as String;
+        for (final entry in {'/my-packages': 200, '/content/france': 403}.entries) {
+          final request = await client.getUrl(base.replace(path: entry.key));
+          request.headers.set('Authorization', 'Bearer $token');
+          final result = await request.close().timeout(const Duration(seconds: 5));
+          final text = await result.transform(utf8.decoder).join().timeout(const Duration(seconds: 5));
+          expect(result.statusCode, entry.value);
+          if (entry.key == '/my-packages') expect(jsonDecode(text), isEmpty);
+        }
+        return true;
+      } finally {
+        client.close(force: true);
+      }
+    });
+    expect(grants, isTrue);
   });
 }

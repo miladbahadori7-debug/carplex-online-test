@@ -28,7 +28,7 @@ jobs:
           curl --silent --fail http://127.0.0.1:8765/packages >/dev/null
           project="$RUNNER_TEMP/carplex_demo_ci"
           mkdir -p "$project/lib" "$project/test"
-          cp lib/package_demo_page.dart "$project/lib/"
+          cp lib/package_demo_page.dart lib/purchase_preview.dart "$project/lib/"
           cp direct_demo/package_demo_widget_test.dart "$project/test/"
           cd "$project"
           cat > pubspec.yaml <<'YAML'

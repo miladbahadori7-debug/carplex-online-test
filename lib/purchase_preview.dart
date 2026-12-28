@@ -103,6 +103,13 @@ class _AccountPreviewState extends State<_AccountPreview> {
       const SizedBox(height: 16),
       FilledButton(onPressed: busy || _session.isNotEmpty ? null : submit, child: Text(signUp ? 'ثبت‌نام' : 'ورود')),
       Text(status),
+      if (_session.isNotEmpty)
+        TextButton(onPressed: () => setState(() {
+          _session = '';
+          signUp = false;
+          status = '';
+          password.clear();
+        }), child: const Text('خروج از حساب آزمایشی')),
       if (!signUp)
         TextButton(onPressed: () => showDialog<void>(context: context, builder: (dialog) => AlertDialog(
           title: const Text('بازیابی رمز عبور'),
