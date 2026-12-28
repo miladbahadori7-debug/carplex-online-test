@@ -1,0 +1,60 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:carplex_demo_ci/package_demo_page.dart';
+
+class LocalHttp extends HttpOverrides {}
+
+void main() {
+  testWidgets('Guest and two accounts see the actual server grants', (tester) async {
+    final previous = HttpOverrides.current;
+    HttpOverrides.global = LocalHttp();
+    addTearDown(() => HttpOverrides.global = previous);
+    final tokens = jsonDecode(File(Platform.environment['DEMO_LOG']!).readAsLinesSync()[1]) as Map;
+    await tester.runAsync(() async {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+      try {
+        for (final package in ['france', 'max3']) {
+          final req = await client.postUrl(Uri.parse('http://127.0.0.1:8765/admin/activate'));
+          req.headers.set('Authorization', 'Bearer ${tokens['admin']}');
+          req.write(jsonEncode({'account': 'test-a', 'package': package}));
+          final response = await req.close().timeout(const Duration(seconds: 5));
+          expect(response.statusCode, 200);
+          await response.drain<void>();
+        }
+      } finally {
+        client.close(force: true);
+      }
+    });
+    Future<void> waitFor(Finder finder) async {
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 20));
+        if (finder.evaluate().isNotEmpty) return;
+      }
+      expect(finder, findsOneWidget);
+    }
+    await tester.runAsync(() => tester.pumpWidget(const MaterialApp(home: PackageDemoPage())));
+    await waitFor(find.text('حالت مهمان'));
+    expect(find.text('قفل'), findsNWidgets(3));
+    Future<void> signIn(String account) async {
+      await tester.enterText(find.byType(TextField), tokens[account] as String);
+      await tester.runAsync(() => tester.tap(find.text('بررسی / تازه‌سازی دسترسی')));
+      await tester.pump();
+      await waitFor(find.text('حساب آزمایشی متصل است'));
+    }
+    await signIn('test-a');
+    expect(find.text('فعال'), findsNWidgets(2));
+    expect(find.text('قفل'), findsOneWidget);
+    await tester.runAsync(() => tester.tap(find.text('مالتی‌پلکس فرانسه')));
+    await tester.pump();
+    await waitFor(find.text('نمونهٔ آزمایشی؛ بدون فایل واقعی'));
+    await tester.tap(find.text('بستن'));
+    await tester.pumpAndSettle();
+    await signIn('test-b');
+    expect(find.text('قفل'), findsNWidgets(3));
+    expect(find.text('فعال'), findsNothing);
+  });
+}

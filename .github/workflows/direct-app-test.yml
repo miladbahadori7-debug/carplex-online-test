@@ -1,0 +1,49 @@
+name: Carplex direct app test
+on:
+  push:
+    branches: [direct-package-test-v2]
+permissions:
+  contents: read
+jobs:
+  flutter-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Test Flutter package screen with local demo server
+        shell: bash
+        run: |
+          cp -R direct_demo "$RUNNER_TEMP/carplex-demo-server"
+          export DEMO_LOG="$RUNNER_TEMP/carplex-demo.log"
+          python3 "$RUNNER_TEMP/carplex-demo-server/server_demo.py" > "$DEMO_LOG" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:8765/packages >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8765/packages >/dev/null
+          project="$RUNNER_TEMP/carplex_demo_ci"
+          mkdir -p "$project/lib" "$project/test"
+          cp lib/package_demo_page.dart "$project/lib/"
+          cp direct_demo/package_demo_widget_test.dart "$project/test/"
+          cd "$project"
+          cat > pubspec.yaml <<'YAML'
+          name: carplex_demo_ci
+          publish_to: none
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+          flutter:
+            uses-material-design: true
+          YAML
+          flutter pub get
+          flutter test --reporter expanded
