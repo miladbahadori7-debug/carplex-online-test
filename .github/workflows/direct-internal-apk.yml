@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [direct-package-test-v2]
-    paths: ['.github/workflows/direct-internal-apk.yml']
 permissions:
   contents: read
 jobs:
