@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'purchase_preview.dart' show demoAccountSession;
+
 // Loopback for desktop; Android Emulator reaches its host at 10.0.2.2.
 const _base = String.fromEnvironment('CARPLEX_DEMO_URL');
 
@@ -24,7 +26,7 @@ class _PackageDemoPageState extends State<PackageDemoPage> {
   @override
   void initState() {
     super.initState();
-    _refresh('');
+    _refresh(demoAccountSession);
   }
 
   @override
@@ -96,10 +98,13 @@ class _PackageDemoPageState extends State<PackageDemoPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('تست دسترسی پکیج‌ها')),
     body: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('فقط برای تست محلی؛ کلید test-a یا test-b چاپ‌شده در سرور را وارد کنید، نه شماره یا رمز واقعی.'),
+      const Text('دسترسی حساب پس از ورود خودکار بررسی می‌شود. کادر زیر فقط برای کلید حساب آزمایشی است.'),
       TextField(controller: _token, enabled: !_busy, obscureText: true, autocorrect: false,
         enableSuggestions: false, decoration: const InputDecoration(labelText: 'کلید حساب آزمایشی')),
-      FilledButton(onPressed: _busy ? null : () => _refresh(_token.text.trim()), child: const Text('بررسی / تازه‌سازی دسترسی')),
+      FilledButton(onPressed: _busy ? null : () {
+        final manualToken = _token.text.trim();
+        _refresh(manualToken.isEmpty ? demoAccountSession : manualToken);
+      }, child: const Text('بررسی / تازه‌سازی دسترسی')),
       TextButton(onPressed: _busy ? null : () { _token.clear(); _refresh(''); }, child: const Text('نمایش به‌عنوان مهمان')),
       if (_busy) const LinearProgressIndicator(),
       Text(_status),

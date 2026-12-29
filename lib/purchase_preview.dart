@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 String _session = '';
+String get demoAccountSession => _session;
 const _base = String.fromEnvironment('CARPLEX_DEMO_URL', defaultValue: 'http://127.0.0.1:8765');
 
 Future<void> showPurchasePreview(BuildContext context, String packageName) async {

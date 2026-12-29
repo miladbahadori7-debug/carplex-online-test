@@ -6,7 +6,8 @@
 <main><h1>پنل بازیابی رمز کارپلکس</h1><p>فقط برای حساب‌های تست. لینک روی همین کامپیوتر کار می‌کند.</p>
 <form id="issue">
 <label>کلید مدیر آزمایشی <input id="admin" type="password" dir="ltr" autocomplete="off" required></label>
-<label>حساب <select id="account"><option value="test-a">حساب تست اول</option><option value="test-b">حساب تست دوم</option></select></label>
+<label>حساب آزمایشی <input id="account" dir="ltr" list="demo-accounts" placeholder="09000000061" pattern="09[0-9]{9}|test-(a|b)" required></label>
+<datalist id="demo-accounts"><option value="test-a">حساب تست اول</option><option value="test-b">حساب تست دوم</option></datalist>
 <label><input type="checkbox" required> مالکیت حساب را بررسی کرده‌ام.</label>
 <button id="create">ساخت لینک بازیابی</button>
 </form>
@@ -22,7 +23,7 @@ get('issue').onsubmit = async event => {
   try {
     const response = await fetch('/admin/reset-link', {method:'POST', headers:{
       'Content-Type':'application/json', 'Authorization':'Bearer ' + get('admin').value.trim()},
-      body:JSON.stringify({account:get('account').value})});
+      body:JSON.stringify({account:get('account').value.trim()})});
     if (!response.ok) {
       get('status').textContent = response.status === 403 ? 'کلید مدیر معتبر نیست.' : 'لینک ساخته نشد.';
       return;
