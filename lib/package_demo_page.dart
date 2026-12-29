@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -60,8 +61,16 @@ class _PackageDemoPageState extends State<PackageDemoPage> {
       final owned = token.isEmpty ? <String>{} : Set<String>.from(await _get('/my-packages', token) as List);
       if (!mounted) return;
       setState(() { _owned = owned; _session = token; _status = token.isEmpty ? 'حالت مهمان' : 'حساب آزمایشی متصل است'; });
-    } catch (_) {
-      if (mounted) setState(() => _status = 'اتصال یا کلید آزمایشی بررسی شود.');
+    } catch (error) {
+      final reason = switch (error) {
+        SocketException() => 'ارتباط برنامه با سرور برقرار نشد.',
+        HttpException(message: 'HTTP 401' || 'HTTP 403') => 'سرور دسترسی را رد کرد.',
+        HttpException(:final message) => 'خطای درخواست به سرور (${RegExp(r"^HTTP [0-9]{3}$").hasMatch(message) ? message : "HTTP"}).',
+        FormatException() || TypeError() => 'آدرس یا قالب پاسخ سرور معتبر نیست.',
+        TimeoutException() => 'سرور در زمان تعیین‌شده پاسخ نداد.',
+        _ => 'درخواست برنامه ناموفق بود.',
+      };
+      if (mounted) setState(() => _status = reason);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
